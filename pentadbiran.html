@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pentadbiran | SMJK Katholik Melaka</title><link rel="icon" href="assets/favicon.png">
+<style>@font-face{font-family:"Playfair Display";font-weight:400;font-display:swap;src:url(assets/fonts/playfair-display-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:600;font-display:swap;src:url(assets/fonts/playfair-display-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:700;font-display:swap;src:url(assets/fonts/playfair-display-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:400;font-display:swap;src:url(assets/fonts/source-sans-3-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:600;font-display:swap;src:url(assets/fonts/source-sans-3-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:700;font-display:swap;src:url(assets/fonts/source-sans-3-latin-700-normal.woff2) format("woff2")}
+:root{--navy:#0d2650;--navy2:#163a78;--ink:#1c2533;--muted:#5b6475;--gold:#c99a2e;--gold2:#e8c46a;--red:#a8242f;--ivory:#f7f4ee;--line:#e4dfd3;--white:#fff;
+--serif:"Playfair Display",Georgia,"Times New Roman",serif;--sans:"Source Sans 3","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);font-size:17px;line-height:1.6;color:var(--ink);background:var(--white);-webkit-font-smoothing:antialiased}
+a{color:var(--navy2)}
+img{max-width:100%}
+svg{width:1em;height:1em;flex:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:8px 12px;z-index:50}.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* utility strip + header */
+.util{background:var(--navy);color:#c9d3e6;font-size:14px}
+.util .wrap{display:flex;justify-content:space-between;gap:16px;padding-top:7px;padding-bottom:7px;flex-wrap:wrap}
+.util a{color:#e8edf7;text-decoration:none;margin-left:22px}.util a:hover{text-decoration:underline}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(13,38,80,.06)}
+.top-in{display:flex;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--navy)}
+.brand img{height:58px;width:auto}
+.brand b{display:block;font-family:var(--serif);font-size:25px;font-weight:700;line-height:1.15;letter-spacing:.2px}
+.brand small{display:block;font-size:14px;color:var(--muted);letter-spacing:.4px;margin-top:2px}
+.menu-btn{display:none;align-items:center;gap:8px;font:600 16px var(--sans);color:var(--navy);background:#fff;border:1.5px solid var(--navy);border-radius:10px;padding:9px 16px;cursor:pointer}
+.menu-btn svg{width:20px;height:20px}
+.nav{background:var(--navy2)}
+.nav .wrap{display:flex;flex-wrap:wrap;gap:2px}
+.nav a{color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:13px 15px;border-bottom:3px solid transparent;white-space:nowrap}
+.nav a:hover{background:rgba(255,255,255,.1)}
+.nav a.on{border-bottom-color:var(--gold2);background:rgba(255,255,255,.08)}
+
+/* hero */
+.hero{background-size:cover;background-position:center 55%;color:#fff;padding:64px 0 60px;border-bottom:4px solid var(--gold)}
+.hero.home{padding:96px 0 92px;background-position:center 30%}
+.hero-in{max-width:1200px}
+.eyebrow{margin:0 0 10px;color:var(--gold2);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:14px}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:46px;line-height:1.15;margin:0 0 14px;max-width:760px}
+.hero.home h1{font-size:54px}
+.hero .lead{font-size:19px;max-width:620px;margin:0;color:#e6ebf5}
+.hero-act{margin:28px 0 0;display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#1a1405;font-weight:700;text-decoration:none;padding:13px 22px;border-radius:10px;font-size:17px}
+.btn:hover{background:var(--gold2)}
+.btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)}.btn.ghost:hover{background:rgba(255,255,255,.12)}
+
+/* sections */
+.sec{padding:56px 0}
+.sec.alt{background:var(--ivory)}
+.sec-h{margin:0 0 26px}
+.sec-h h2{font-family:var(--serif);font-weight:700;font-size:31px;line-height:1.25;color:var(--navy);margin:0;padding-bottom:12px;position:relative}
+.sec-h h2::after{content:"";display:block;width:56px;height:3px;background:var(--gold);margin-top:12px}
+.sec-h p{margin:10px 0 0;color:var(--muted);max-width:760px}
+.sec-act{margin:24px 0 0}
+.btn-o{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--navy);border:1.5px solid var(--navy);padding:11px 20px;border-radius:10px;text-decoration:none;background:#fff}
+.btn-o:hover{background:var(--navy);color:#fff}
+
+/* button cards (layer 2) */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px;text-decoration:none;color:var(--ink);
+  min-height:86px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.card:hover{border-color:var(--gold);box-shadow:0 8px 22px rgba(13,38,80,.12);transform:translateY(-2px)}
+.card .ic{width:48px;height:48px;border-radius:12px;background:#edf1f8;color:var(--navy2);display:flex;align-items:center;justify-content:center;flex:none}
+.card .ic svg{width:24px;height:24px}
+.card .cb{flex:1;min-width:0}
+.card .ct{display:block;font-weight:700;font-size:17px;line-height:1.3;color:var(--navy)}
+.card .cm{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.card .go{color:#9aa3b3;flex:none}.card .go svg{width:18px;height:18px}
+.card:hover .go{color:var(--gold)}
+.card.ph{border:2px dashed #e08a1e;background:#fffaf2}
+.card.ph .ic{background:#fdebd3;color:#b0600a}.card.ph .cm{color:#b0600a;font-weight:600}
+
+/* home tiles (layer 1) */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.tile{position:relative;display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--navy2);border-radius:14px;padding:24px 22px 22px;
+  text-decoration:none;color:var(--ink);transition:box-shadow .15s,transform .15s,border-color .15s}
+.tile:hover{box-shadow:0 10px 26px rgba(13,38,80,.14);transform:translateY(-3px);border-top-color:var(--gold)}
+.tile .ic{width:52px;height:52px;border-radius:50%;background:var(--navy);color:var(--gold2);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.tile .ic svg{width:26px;height:26px}
+.tile .tt{font-family:var(--serif);font-weight:700;font-size:21px;color:var(--navy);line-height:1.25}
+.tile .td{font-size:15px;color:var(--muted)}
+.tile .go{margin-top:auto;padding-top:6px;color:var(--gold)}
+
+/* notice */
+.notice-sec{padding:34px 0 0}
+.notice{display:flex;gap:18px;align-items:flex-start;background:#fff8e6;border:1px solid #f0dca8;border-left:5px solid var(--gold);border-radius:12px;padding:18px 22px}
+.notice .ic{color:var(--red);margin-top:3px}.notice .ic svg{width:26px;height:26px}
+.notice b{font-family:var(--serif);font-size:19px;color:var(--navy)}.notice p{margin:4px 0 0}
+
+/* events */
+.ev{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ev li{display:grid;grid-template-columns:130px 1fr auto;gap:16px;align-items:center;padding:13px 20px;border-bottom:1px solid #eee9de}
+.ev li:last-child{border-bottom:0}
+.ev .d{font-weight:700;color:var(--navy)}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 10px;border-radius:20px;color:#fff;white-space:nowrap}
+.t-pentadbiran{background:var(--navy2)}.t-kurikulum{background:#1f7a4a}.t-hem{background:var(--red)}.t-kokurikulum{background:#a87400}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.month{margin:0 0 26px}.month h3{font-family:var(--serif);font-size:22px;color:var(--navy);margin:0 0 10px}
+.src{font-size:14px;color:var(--muted);margin-top:16px}
+
+/* org chart */
+.org{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px 20px}
+.org-t{text-align:center;font-family:var(--serif);font-weight:700;color:var(--navy);font-size:20px;margin:0 0 20px}
+.org-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.org-c{width:2px;height:22px;background:var(--gold);margin:6px auto}
+.org-b{background:#fbfaf7;border:1px solid var(--line);border-top:4px solid var(--navy2);border-radius:10px;padding:10px 14px;min-width:180px;max-width:250px;text-align:center}
+.org-b.l0{border-top-color:var(--red);min-width:250px;background:#fff}.org-b.l1{border-top-color:var(--gold)}
+.org-b .r{display:block;font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--red)}
+.org-b .n{display:block;font-weight:600;font-size:15.5px;margin-top:3px;color:var(--ink)}
+.org-s{text-align:center;font-size:13px;color:var(--muted);margin:20px 0 0}
+
+/* history */
+.story{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:start}
+.story-img{border-radius:16px;min-height:420px;background-size:cover;background-position:center;box-shadow:0 12px 30px rgba(13,38,80,.18)}
+.hist{list-style:none;margin:0;padding:0;border-left:2px solid var(--gold)}
+.hist li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:0 0 14px 18px;position:relative}
+.hist li::before{content:"";position:absolute;left:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--gold)}
+.hist .y{font-family:var(--serif);font-weight:700;color:var(--navy);font-size:18px}
+
+/* tables */
+.search{font:inherit;width:100%;max-width:440px;padding:12px 16px;border:1.5px solid #c9cfda;border-radius:10px;margin:0 0 16px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:16px}
+.tbl th{background:var(--navy);color:#fff;text-align:left;padding:11px 14px;font-weight:600;white-space:nowrap}
+.tbl td{padding:10px 14px;border-bottom:1px solid #eee9de;vertical-align:top}
+.tbl tbody tr:nth-child(even) td{background:#fbfaf7}
+
+/* footer */
+.foot{background:var(--navy);color:#cfd8ea;padding:44px 0 0;margin-top:0;font-size:15.5px}
+.foot-in{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:36px}
+.foot b{color:#fff;display:block;margin-bottom:8px;font-size:16px}
+.f-brand{display:flex;gap:16px;align-items:flex-start}.f-brand img{height:68px;width:auto}
+.f-brand b{font-family:var(--serif);font-size:21px}
+.foot span,.foot .f-col>a{display:block;margin-bottom:5px}
+.foot a{color:#fff}.foot .motto{color:var(--gold2);margin-top:8px}
+.foot .ph-link{display:inline;color:#ffcf8a}
+.credit{font-size:13px;color:#9fb0cf;padding-top:30px;padding-bottom:22px;border-top:1px solid rgba(255,255,255,.12);margin-top:30px}
+
+/* responsive */
+@media (max-width:1100px){
+ .tiles{grid-template-columns:repeat(2,1fr)}
+ .menu-btn{display:inline-flex}
+ .nav{display:none}.nav.open{display:block}
+ .nav .wrap{flex-direction:column;padding:6px 16px 12px}
+ .nav a{border-bottom:1px solid rgba(255,255,255,.12);border-left:4px solid transparent;padding:14px 12px}
+ .nav a.on{border-left-color:var(--gold2);border-bottom-color:rgba(255,255,255,.12)}
+}
+@media (max-width:820px){
+ .story{grid-template-columns:1fr}.story-img{min-height:240px}
+ .foot-in{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+ body{font-size:16.5px}.wrap{padding:0 18px}
+ .util .u-r{display:none}
+ .brand b{font-size:20px}.brand small{font-size:12.5px}.brand img{height:48px}
+ .menu-btn{padding:8px 12px}
+ .hero{padding:44px 0 42px}.hero.home{padding:60px 0 56px}
+ .hero h1,.hero.home h1{font-size:33px}.hero .lead{font-size:17.5px}
+ .sec{padding:40px 0}.sec-h h2{font-size:26px}
+ .tiles{grid-template-columns:1fr}
+ .grid{grid-template-columns:1fr}
+ .ev li{grid-template-columns:1fr;gap:4px}
+ .org-row{gap:8px}.org-b{min-width:0;width:calc(50% - 4px);max-width:none;padding:8px 8px}.org-b.l0{min-width:0;width:100%}.org-b .n{font-size:14.5px}.org-b .r{font-size:11.5px}
+ .brand .zh{display:none}
+}
+@media print{.util,.nav,.menu-btn,.hero-act,.foot .f-col{display:none}.hero{background:none!important;color:var(--navy);padding:20px 0}.hero .lead{color:var(--ink)}}
+body.chs-editing .top{position:static}
+</style></head>
+<body class="pg-pentadbiran">
+<a class="skip" href="#kandungan">Langkau ke kandungan</a>
+<div class="util"><div class="wrap"><span>SMJK Katholik Melaka &middot; MEB2099</span><span class="u-r"><a href="tel:062831261">06-283 1261</a><a href="mailto:meb2099@moe.edu.my">meb2099@moe.edu.my</a></span></div></div>
+<header class="top"><div class="wrap top-in">
+ <a class="brand" href="home.html"><img src="assets/crest-128.png" alt="Lencana SMJK Katholik Melaka" width="46" height="58"><span><b>SMJK Katholik Melaka</b><small>Laman Pengurusan Sekolah<span class="zh"> &middot; 公教中學</span></small></span></a>
+ <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" onclick="var n=document.getElementById('nav'),o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /> </svg> Menu</button>
+</div>
+<nav id="nav" class="nav" aria-label="Menu utama"><div class="wrap"><a href="home.html">Utama</a><a href="pentadbiran.html" class="on" aria-current="page">Pentadbiran</a><a href="kurikulum.html">Kurikulum</a><a href="hal-ehwal-murid.html">Hal Ehwal Murid</a><a href="kokurikulum.html">Kokurikulum</a><a href="erph.html">eRPH</a><a href="teachers-e-world.html">Teachers&#x27; e-World</a><a href="program-aktiviti.html">Program &amp; Aktiviti</a><a href="senarai-guru.html">Guru &amp; Staf</a></div></nav></header>
+<section class="hero" style="background-image:linear-gradient(90deg,rgba(9,24,56,.92) 0%,rgba(9,24,56,.78) 45%,rgba(9,24,56,.35) 100%),url('assets/hero-bangunan.jpg')">
+ <div class="wrap hero-in"><p class="eyebrow">Pengurusan Sekolah</p><h1>Pentadbiran</h1><p class="lead">Carta organisasi, program sekolah, rekod guru dan dokumen pengurusan pentadbiran.</p></div></section>
+<main id="kandungan" jsname="ZBtY8b">
+<section class="sec alt" id="carta"><div class="wrap"><div class="sec-h"><h2>Carta Organisasi</h2></div><div class="org"><p class="org-t">CARTA ORGANISASI PENGURUSAN SEKOLAH 2027</p><div class="org-row"><div class="org-b l0"><span class="r">PENGETUA</span><span class="n">Lai Swee Ho</span></div></div><div class="org-c"></div><div class="org-row"><div class="org-b l1"><span class="r">PK PENTADBIRAN</span><span class="n">Tan Lee Chan</span></div><div class="org-b l1"><span class="r">PK HAL EHWAL MURID</span><span class="n">Ong Mee Hua</span></div><div class="org-b l1"><span class="r">PK KOKURIKULUM</span><span class="n">Nor Aini binti Hashim</span></div></div><div class="org-c"></div><div class="org-row"><div class="org-b l2"><span class="r">GKMP BAHASA</span><span class="n">Georgia anak Mathew Ain</span></div><div class="org-b l2"><span class="r">GKMP SAINS &amp; MATEMATIK</span><span class="n">Keh Hwee Leng</span></div><div class="org-b l2"><span class="r">GKMP TEKNIK &amp; VOKASIONAL</span><span class="n">Ee Su Tien</span></div><div class="org-b l2"><span class="r">GKMP KEMANUSIAAN</span><span class="n">Tan Kooi Fung</span></div></div><div class="org-c"></div><div class="org-row"><div class="org-b l3"><span class="r">SU PENGURUSAN</span><span class="n">Noordiana binti Mohd Ishak</span></div><div class="org-b l3"><span class="r">PENYELARAS DELIMa</span><span class="n">Nor Islam bin Ramley</span></div><div class="org-b l3"><span class="r">KETUA PEMBANTU TADBIR</span><span class="n">Pn Nor Azura binti Abu Zarin</span></div></div><p class="org-s">Sumber: Senarai Nama Guru &amp; Staf Sokongan Sesi 2027 (kemas kini 1.12.2026).</p></div><p class="sec-act"><a class="btn-o" href="senarai-guru.html">Senarai penuh guru &amp; staf 2027 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></a></p></div></section><section class="sec "><div class="wrap"><div class="sec-h"><h2>Program Sekolah</h2><p>Folder OPR dan templat laporan program.</p></div><div class="grid"><a class="card" href="https://drive.google.com/drive/folders/1UdHZTpqeGtmQq9ee4yxvSUMBYWjEaf2E" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /> </svg></span><span class="cb"><span class="ct">OPR Program Sekolah</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a><a class="card" href="https://drive.google.com/drive/folders/1xwkCR_IaAkQ9EpxjHRn5xal-NT6eBNjB" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /> </svg></span><span class="cb"><span class="ct">Templat OPR</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a></div></div></section><section class="sec alt"><div class="wrap"><div class="sec-h"><h2>Guru Bertugas &amp; Kehadiran</h2><p>Laporan mingguan dan rekod keberadaan guru.</p></div><div class="grid"><a class="card" href="https://drive.google.com/drive/folders/1RGmXu82J-FPCyPFk4cXBCStrUIcZ9I_P" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" /> </svg></span><span class="cb"><span class="ct">Laporan Guru Bertugas Mingguan</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a><a class="card" href="https://drive.google.com/drive/folders/1EWnPYUghhCx-qZ2nas3SR-naxxraf8Ay" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="m9 15 2 2 4-4" /> </svg></span><span class="cb"><span class="ct">Keberadaan Guru Mingguan</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a><a class="card" href="https://www.chsmelaka.com/" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 21a8 8 0 0 1 13.292-6" /> <circle cx="10" cy="8" r="5" /> <path d="m16 19 2 2 4-4" /> </svg></span><span class="cb"><span class="ct">Rekod Keberadaan Guru (e-Kedatangan)</span><span class="cm">Laman web luar</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a></div></div></section><section class="sec "><div class="wrap"><div class="sec-h"><h2>Minit &amp; Dokumen Pengurusan</h2><p>Minit mesyuarat, portfolio dan dokumen kualiti sekolah.</p></div><div class="grid"><a class="card" href="https://drive.google.com/drive/folders/11HeTcXGqrR7xCE0wDKtqsQZZRNGaF22v" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> </svg></span><span class="cb"><span class="ct">Minit Curai</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a><a class="card" href="https://drive.google.com/drive/folders/1LQavo5XezbRToJATZKG9LS4Z9ksIEvkQ" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /> </svg></span><span class="cb"><span class="ct">Minit Mesyuarat Guru</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a><a class="card" href="https://drive.google.com/drive/folders/1wIieEVWyaXxkv8zt01yuUhGDl2GRiixH" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" /> </svg></span><span class="cb"><span class="ct">My Portfolio</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a><a class="card" href="https://drive.google.com/drive/folders/1Sx1FyBbV11FlGWujW0QRk_-kNd1laWuW" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" /> <path d="m16 9-5.5 5.5L8 12" /> </svg></span><span class="cb"><span class="ct">PBPPP</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a><a class="card" href="https://drive.google.com/drive/folders/1mMwc6e54kWX1w_k83MHw6oaRINp5cPmy" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /> <circle cx="12" cy="8" r="6" /> </svg></span><span class="cb"><span class="ct">SKPM Kualiti@Sekolah</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a><a class="card" href="https://drive.google.com/drive/folders/1_BkyqCzn7ciJD5bk4nFXom4BBoxgGey1" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2" /> <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /> </svg></span><span class="cb"><span class="ct">Buku Pengurusan Sekolah</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a><a class="card" href="https://drive.google.com/drive/folders/1_ARcTPz1McYNhE8t4NUFEusdfWW4ytBK" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /> </svg></span><span class="cb"><span class="ct">Jadual Waktu</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a></div></div></section><section class="sec alt"><div class="wrap"><div class="sec-h"><h2>Perancangan Sekolah</h2><p>Pelan strategik, pelan operasi dan gambar rasmi.</p></div><div class="grid"><a class="card" href="https://drive.google.com/drive/folders/1UFELJ6tyutbZZlkF5qG_z1tQvF25-Jqv" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /> </svg></span><span class="cb"><span class="ct">Perancangan Strategik</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a><a class="card" href="https://drive.google.com/drive/folders/18RRonjl_HJksnvJCTI_yyOBvG_NCHg5x" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /> </svg></span><span class="cb"><span class="ct">Pelan Operasi (RPM)</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a><a class="card" href="https://drive.google.com/drive/folders/1ZwMszVFZYfy_lw7OVF7lTiNxdSv496jb" target="_blank" rel="noopener"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /> </svg></span><span class="cb"><span class="ct">Gambar Portrait</span><span class="cm">Folder Google Drive</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /> </svg></span></a></div></div></section><section class="sec " id="delima"><div class="wrap"><div class="sec-h"><h2>DELIMa</h2><p>Carian ID DELIMa murid dan guru CHS.</p></div><div class="grid"><a class="card ph" href="pautan-belum-diisi.html#id-delima-apps-script"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M13 19a4 4 0 0 0-8 0" /> <path d="M16 10h2" /> <path d="M16 14h2" /> <circle cx="9" cy="12" r="3" /> <rect x="2" y="5" width="20" height="14" rx="2" /> </svg></span><span class="cb"><span class="ct">ID DELIMa</span><span class="cm">Belum ada pautan</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></span></a><a class="card ph" href="pautan-belum-diisi.html#carian-id-delima-chs-gemini"><span class="ic"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="10" cy="7" r="4" /> <path d="M10.3 15H7a4 4 0 0 0-4 4v2" /> <circle cx="17" cy="17" r="3" /> <path d="m21 21-1.9-1.9" /> </svg></span><span class="cb"><span class="ct">Carian ID DELIMa CHS</span><span class="cm">Belum ada pautan</span></span><span class="go"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></span></a></div></div></section><section class="sec alt"><div class="wrap"><div class="sec-h"><h2>Program Akan Datang</h2><p>Petikan takwim sekolah. Senarai penuh di halaman Program &amp; Aktiviti.</p></div><ul class="ev"><li><span class="d">2 Nov</span><span class="t">Program Pasca UASA / PASA 2026</span><span class="tag t-kurikulum">Kurikulum</span></li><li><span class="d">12 Nov</span><span class="t">Mesyuarat Kurikulum &amp; Program &ldquo;Designing the Future – 3D Designing&rdquo;</span><span class="tag t-kurikulum">Kurikulum</span></li><li><span class="d">16 Nov</span><span class="t">Kutipan buku SPBT 2026 &amp; edaran buku 2027</span><span class="tag t-hem">HEM</span></li><li><span class="d">Nov–Dis</span><span class="t">Peperiksaan SPM 2026 (jadual guru bertugas SPM CHS)</span><span class="tag t-kurikulum">Kurikulum</span></li><li><span class="d">Dis</span><span class="t">Persediaan pembukaan sesi persekolahan 2027</span><span class="tag t-pentadbiran">Pentadbiran</span></li></ul><p class="sec-act"><a class="btn-o" href="program-aktiviti.html">Lihat takwim penuh <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></a></p></div></section>
+</main>
+<footer class="foot"><div class="wrap foot-in">
+ <div class="f-brand"><img src="assets/crest-128.png" alt="" width="54" height="68"><div><b>SMJK Katholik Melaka</b><span>No. 251, Jalan Gajah Berang, 75200 Melaka</span><span class="motto">亲爱忠诚 &middot; 勤学业、重功德、富理想</span></div></div>
+ <div class="f-col"><b>Hubungi</b><span>Tel: <a href="tel:062831261">06-283 1261</a></span><span>Faks: 06-292 1995</span><span>E-mel: <a href="mailto:meb2099@moe.edu.my">meb2099@moe.edu.my</a></span><span>Pertanyaan laman: <a class="ph-link" href="pautan-belum-diisi.html#admin-delima-telegram">Admin DELIMa</a></span></div>
+ <div class="f-col"><b>Pautan</b><a href="https://www.facebook.com/share/12Btoj3D2Cr/" target="_blank" rel="noopener">Facebook</a><a href="https://www.youtube.com/@smjkkatholikmelaka" target="_blank" rel="noopener">YouTube</a><a href="https://sites.google.com/moe-dl.edu.my/psschsmelaka" target="_blank" rel="noopener">Pusat Sumber (PSS)</a><a href="https://www.chsmelaka.com/" target="_blank" rel="noopener">e-Kedatangan</a></div>
+</div><div class="wrap credit">Foto kampus: Ong Kai Jin, Wikimedia Commons (CC BY-SA 4.0). Lencana: Wikimedia Commons (domain awam).</div></footer>
+<script src="assets/chs-editor.js"></script>
+</body></html>

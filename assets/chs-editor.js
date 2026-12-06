@@ -1,0 +1,699 @@
+/* =====================================================================
+   PEMBANTU LAMAN CHS  –  penyunting laman mesra pentadbir
+   - Pilih butang / kotak / seksyen, seret untuk pindah
+   - Tambah / padam butang & seksyen, tukar teks & pautan
+   - Setiap perubahan = sandaran automatik (Undo / Redo / Sejarah / Versi asal)
+   - Muat turun halaman yang telah disunting untuk simpan kekal
+   Fail ini berdiri sendiri. Tiada sambungan internet diperlukan.
+   ===================================================================== */
+(function () {
+  "use strict";
+  if (window.__chsEditor) return; window.__chsEditor = true;
+
+  var MAIN = document.querySelector('[jsname="ZBtY8b"]') || document.body;
+  var PAGE = (location.pathname.split("/").pop() || "index.html").split("?")[0];
+  var MAX_SNAPS = 150;
+
+  /* ------------------------------------------------------------------ storage */
+  var mem = { snaps: [], current: {} };
+  var Store = (function () {
+    var dbp = null;
+    function open() {
+      if (dbp) return dbp;
+      dbp = new Promise(function (res, rej) {
+        try {
+          var r = indexedDB.open("chs-editor", 1);
+          r.onupgradeneeded = function () {
+            var d = r.result;
+            var s = d.createObjectStore("snaps", { keyPath: "id", autoIncrement: true });
+            s.createIndex("page", "page");
+            d.createObjectStore("current");
+          };
+          r.onsuccess = function () { res(r.result); };
+          r.onerror = function () { rej(r.error); };
+        } catch (e) { rej(e); }
+      });
+      return dbp;
+    }
+    function req(store, mode, fn) {
+      return open().then(function (d) {
+        return new Promise(function (res, rej) {
+          var t = d.transaction(store, mode), out = fn(t.objectStore(store));
+          t.oncomplete = function () { res(out && "result" in out ? out.result : out); };
+          t.onerror = function () { rej(t.error); };
+        });
+      });
+    }
+    return {
+      add: function (snap) {
+        return req("snaps", "readwrite", function (s) { return s.add(snap); })
+          .catch(function () { snap.id = mem.snaps.length + 1; mem.snaps.push(snap); return snap.id; });
+      },
+      list: function (page) {
+        return req("snaps", "readonly", function (s) { return s.index("page").getAll(page); })
+          .catch(function () { return mem.snaps.filter(function (x) { return x.page === page; }); });
+      },
+      all: function () {
+        return req("snaps", "readonly", function (s) { return s.getAll(); }).catch(function () { return mem.snaps; });
+      },
+      del: function (id) { return req("snaps", "readwrite", function (s) { return s.delete(id); }).catch(function () {}); },
+      getCur: function (page) {
+        return req("current", "readonly", function (s) { return s.get(page); }).catch(function () { return mem.current[page]; });
+      },
+      setCur: function (page, v) {
+        return req("current", "readwrite", function (s) { return s.put(v, page); }).catch(function () { mem.current[page] = v; });
+      },
+      delCur: function (page) {
+        return req("current", "readwrite", function (s) { return s.delete(page); }).catch(function () { delete mem.current[page]; });
+      }
+    };
+  })();
+
+  /* ------------------------------------------------------------------ helpers */
+  function h(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    for (var k in (attrs || {})) {
+      if (k === "on") for (var ev in attrs.on) e.addEventListener(ev, attrs.on[ev]);
+      else if (k === "html") e.innerHTML = attrs[k];
+      else if (k === "text") e.textContent = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function hash(s) { var x = 5381; for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function txt(el) { return (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim(); }
+  function now() { var d = new Date(); return d.toLocaleDateString("ms-MY") + " " + d.toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" }); }
+  function isUI(el) { return el && el.closest && el.closest(".chs-ui"); }
+
+  function cleanHTML(root) {
+    var c = root.cloneNode(true);
+    c.querySelectorAll(".chs-ui").forEach(function (n) { n.remove(); });
+    c.querySelectorAll(".chs-sel,.chs-hov,.chs-drag,.chs-flash").forEach(function (n) { n.classList.remove("chs-sel", "chs-hov", "chs-drag", "chs-flash"); });
+    c.querySelectorAll("[contenteditable]").forEach(function (n) { n.removeAttribute("contenteditable"); });
+    return c.innerHTML;
+  }
+  var ORIGINAL = cleanHTML(MAIN), ORIGINAL_HASH = hash(ORIGINAL);
+
+  /* ------------------------------------------------------------------ history */
+  var hist = [], pos = -1;
+  function pushHist(label, html) { hist = hist.slice(0, pos + 1); hist.push({ label: label, html: html }); pos = hist.length - 1; }
+  function commit(label) {
+    var html = cleanHTML(MAIN);
+    pushHist(label, html);
+    Store.setCur(PAGE, { html: html, base: ORIGINAL_HASH, time: Date.now() });
+    Store.add({ page: PAGE, time: Date.now(), label: label, html: html }).then(trim).then(renderHistory);
+    toast("✔ " + label + " — sandaran disimpan. ", "Batal (Undo)", undo);
+    refresh();
+  }
+  function trim() {
+    return Store.list(PAGE).then(function (l) {
+      var extra = l.filter(function (x) { return !x.keep; }).sort(function (a, b) { return a.time - b.time; });
+      var cut = extra.length - MAX_SNAPS; for (var i = 0; i < cut; i++) Store.del(extra[i].id);
+    });
+  }
+  function applyHTML(html) { deselect(); MAIN.innerHTML = html; markPlaceholders(); }
+  function undo() {
+    if (pos <= 0) return toast("Tiada lagi perubahan untuk dibatalkan.");
+    pos--; applyHTML(hist[pos].html); saveCur(); toast("↶ Dibatalkan: kembali ke \"" + hist[pos].label + "\""); refresh();
+  }
+  function redo() {
+    if (pos >= hist.length - 1) return toast("Tiada perubahan untuk diulang.");
+    pos++; applyHTML(hist[pos].html); saveCur(); toast("↷ Diulang: " + hist[pos].label); refresh();
+  }
+  function saveCur() { Store.setCur(PAGE, { html: hist[pos].html, base: ORIGINAL_HASH, time: Date.now() }); }
+
+  /* ------------------------------------------------------------------ CSS */
+  var css = "\
+.chs-ui,.chs-ui *{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;letter-spacing:normal;text-transform:none}\
+#chs-fab{position:fixed;right:22px;bottom:22px;z-index:2147483000;background:#0d2650;font-family:inherit;color:#fff;border:0;border-radius:30px;padding:14px 22px;font-size:18px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}\
+#chs-fab:hover{background:#be1e2d}\
+@media (max-width:640px){#chs-fab{right:14px;bottom:14px;width:52px;height:52px;padding:0;font-size:0;border-radius:50%;opacity:.9}#chs-fab::before{content:'\\270F\\FE0F';font-size:22px}}\
+#chs-panel{position:fixed;top:0;right:0;bottom:0;width:380px;z-index:2147483001;background:#fff;box-shadow:-4px 0 18px rgba(0,0,0,.25);display:none;flex-direction:column;font-size:16px;color:#1f1f1f}\
+body.chs-editing #chs-panel{display:flex}body.chs-editing{margin-right:380px!important}body.chs-editing #chs-fab{display:none}\
+#chs-panel header{background:#102a60;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}\
+#chs-panel header b{font-size:19px;flex:1}#chs-panel header button{background:#be1e2d;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:15px;cursor:pointer}\
+#chs-body{flex:1;overflow:auto;padding:14px 16px}\
+.chs-card{border:1px solid #e3e6ee;border-radius:10px;padding:12px;margin-bottom:14px;background:#fafbfe}\
+.chs-card h4{margin:0 0 8px;font-size:15px;color:#be1e2d;text-transform:uppercase;letter-spacing:.5px}\
+.chs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}\
+.chs-b{border:1px solid #c9cfdd;background:#fff;border-radius:8px;padding:10px 8px;font-size:15px;cursor:pointer;text-align:center;line-height:1.25;color:#1f1f1f}\
+.chs-b:hover:not([disabled]){background:#e8efff;border-color:#1a73e8}.chs-b[disabled]{opacity:.4;cursor:not-allowed}\
+.chs-b.pri{background:#1a73e8;color:#fff;border-color:#1a73e8}.chs-b.pri:hover{background:#155ab6}.chs-b.dan{color:#be1e2d;border-color:#e7a3aa}.chs-b.dan:hover{background:#fdecee}\
+.chs-b.wide{grid-column:1/3}\
+#chs-sel-info{font-size:15px;line-height:1.4}#chs-sel-info .k{display:inline-block;background:#102a60;color:#fff;border-radius:6px;padding:1px 8px;font-size:13px;margin-right:6px}\
+#chs-sel-info .u{word-break:break-all;color:#555;font-size:13px;margin-top:4px}\
+.chs-ask{display:flex;gap:6px}.chs-ask input{flex:1;font-size:15px;padding:10px;border:1px solid #c9cfdd;border-radius:8px}\
+.chs-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chs-chip{font-size:13px;background:#eef2fb;border:1px solid #d3dbef;border-radius:14px;padding:5px 10px;cursor:pointer}\
+#chs-reply{margin-top:8px;font-size:14px;line-height:1.45;color:#333}#chs-reply a{color:#1a73e8;cursor:pointer;text-decoration:underline}\
+#chs-hist{max-height:240px;overflow:auto}.chs-hrow{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee;font-size:13.5px}\
+.chs-hrow span{flex:1}.chs-hrow small{color:#777;display:block}.chs-hrow button{font-size:13px;padding:5px 9px}\
+#chs-panel footer{padding:12px 16px;border-top:1px solid #e3e6ee;display:grid;grid-template-columns:1fr 1fr;gap:8px}\
+.chs-hov{outline:2px dashed #1a73e8!important;outline-offset:2px;cursor:pointer!important}\
+.chs-sel{outline:3px solid #1a73e8!important;outline-offset:3px;box-shadow:0 0 0 6px rgba(26,115,232,.18)!important}\
+.chs-drag{opacity:.45}.chs-flash{animation:chsflash 1.4s ease 2}@keyframes chsflash{50%{box-shadow:0 0 0 8px #f0be28}}\
+body.chs-editing iframe{pointer-events:none}body.chs-editing [jsname=ZBtY8b] img,body.chs-editing [jsname=ZBtY8b] a{-webkit-user-drag:none;user-select:none}\
+#chs-drop{position:fixed;z-index:2147483002;background:#be1e2d;pointer-events:none;display:none;border-radius:3px}\
+#chs-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483003;background:#1f1f1f;color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;display:none;max-width:560px;box-shadow:0 4px 14px rgba(0,0,0,.3)}\
+#chs-toast button{margin-left:10px;background:#f0be28;border:0;border-radius:6px;padding:6px 10px;font-weight:600;cursor:pointer}\
+#chs-modal{position:fixed;inset:0;z-index:2147483004;background:rgba(10,20,40,.55);display:none;align-items:center;justify-content:center}\
+#chs-modal .box{background:#fff;border-radius:14px;width:min(560px,92vw);max-height:90vh;overflow:auto;padding:22px;font-size:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)}\
+#chs-modal h3{margin:0 0 12px;font-size:21px;color:#102a60}#chs-modal label{display:block;font-weight:600;margin:12px 0 4px}\
+#chs-modal input[type=text],#chs-modal textarea,#chs-modal select{width:100%;font-size:16px;padding:10px;border:1px solid #c9cfdd;border-radius:8px}\
+#chs-modal .hint{font-size:13.5px;color:#666;margin-top:4px}#chs-modal .err{color:#be1e2d;font-size:14px;margin-top:6px}\
+#chs-modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}\
+.chs-banner{position:fixed;top:0;left:0;right:0;z-index:2147483000;background:#fff4d6;border-bottom:2px solid #f0be28;padding:10px 16px;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}\
+.chs-banner b{flex:1}\
+.chs-new-section{padding:56px 24px;background:#fff}.chs-new-section.merah{background:#d3413f;color:#fff}.chs-new-section.kelabu{background:#f4f4f4}\
+.chs-new-section .chs-sec-inner{max-width:1000px;margin:0 auto;text-align:center}\
+.chs-new-section h2{font-family:Oswald,Arial,sans-serif;font-size:32px;font-weight:400;text-transform:uppercase;margin:0 0 12px}\
+.chs-new-section p{font-size:17px;line-height:1.6;margin:0 0 18px}\
+.chs-btn-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}\
+a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2px solid #fff;border-radius:6px;padding:12px 26px;font-size:16px;text-decoration:none!important;font-family:'Open Sans',Arial,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.2)}\
+.chs-new-section.merah a.chs-btn{background:#fff;color:#d3413f!important;border-color:#f34f4c}\
+.chs-btn-wrap{text-align:center;margin:12px 0}\
+@media(max-width:900px){#chs-panel{width:100%;top:auto;height:62vh}body.chs-editing{margin-right:0!important}}";
+  document.head.appendChild(h("style", { class: "chs-ui", html: css }));
+
+  /* ------------------------------------------------------------------ UI shell */
+  var fab = h("button", { id: "chs-fab", class: "chs-ui", title: "Buka Pembantu Laman untuk menyunting halaman ini", text: "✏️ Sunting Laman" });
+  var drop = h("div", { id: "chs-drop", class: "chs-ui" });
+  var toastEl = h("div", { id: "chs-toast", class: "chs-ui" });
+  var modal = h("div", { id: "chs-modal", class: "chs-ui" });
+  var panel = h("aside", { id: "chs-panel", class: "chs-ui" });
+  panel.innerHTML = '\
+<header><b>🧭 Pembantu Laman</b><button data-a="help" style="background:#1a73e8">? Panduan</button><button data-a="exit">Tutup</button></header>\
+<div id="chs-body">\
+ <div class="chs-card"><h4>1. Elemen dipilih</h4><div id="chs-sel-info">Klik mana-mana butang, gambar atau seksyen pada halaman untuk memilihnya.</div>\
+  <div class="chs-grid" style="margin-top:10px">\
+   <button class="chs-b" data-a="parent" title="Pilih kotak / lajur / seksyen yang membungkus elemen ini">⬚ Pilih lebih besar</button>\
+   <button class="chs-b" data-a="find">🔍 Cari butang</button></div></div>\
+ <div class="chs-card"><h4>2. Apa yang mahu dibuat?</h4><div class="chs-grid">\
+   <button class="chs-b pri" data-a="link">🔗 Tukar pautan</button>\
+   <button class="chs-b" data-a="text">✏️ Tukar teks</button>\
+   <button class="chs-b" data-a="up">⬆ Naik</button>\
+   <button class="chs-b" data-a="down">⬇ Turun</button>\
+   <button class="chs-b" data-a="dup">⧉ Salin (duplikat)</button>\
+   <button class="chs-b dan" data-a="del">🗑 Padam</button>\
+   <button class="chs-b" data-a="addbtn">➕ Tambah butang</button>\
+   <button class="chs-b" data-a="addsec">➕ Tambah seksyen</button>\
+   <button class="chs-b wide" data-a="empty">🟧 Tunjuk butang tanpa pautan</button></div>\
+  <div class="hint" style="font-size:13.5px;color:#666;margin-top:8px">Tip: tekan &amp; seret elemen yang dipilih untuk memindahkannya.</div></div>\
+ <div class="chs-card"><h4>3. Tanya pembantu</h4><div class="chs-ask"><input id="chs-q" type="text" placeholder="cth: tukar pautan MINIT CURAI ke https://..."><button class="chs-b pri" data-a="ask">Hantar</button></div>\
+  <div class="chs-chips"><span class="chs-chip">cari JADUAL WAKTU</span><span class="chs-chip">butang belum ada pautan</span><span class="chs-chip">tambah butang LAPORAN 2027</span><span class="chs-chip">batal</span><span class="chs-chip">bantuan</span></div>\
+  <div id="chs-reply"></div></div>\
+ <div class="chs-card"><h4>4. Sandaran &amp; sejarah</h4><div class="chs-grid">\
+   <button class="chs-b" data-a="undo">↶ Batal (Undo)</button><button class="chs-b" data-a="redo">↷ Ulang (Redo)</button>\
+   <button class="chs-b" data-a="orig">⟲ Versi asal fail</button><button class="chs-b" data-a="export">💾 Eksport sandaran</button>\
+   <button class="chs-b wide" data-a="import">📂 Import sandaran (.json)</button></div>\
+  <div id="chs-hist" style="margin-top:10px"></div></div>\
+</div>\
+<footer><button class="chs-b pri" data-a="download">⬇ Muat turun halaman ini</button><button class="chs-b" data-a="exit">Selesai</button></footer>';
+  [fab, drop, toastEl, modal, panel].forEach(function (n) { document.body.appendChild(n); });
+
+  /* ------------------------------------------------------------------ toast & modal */
+  var toastT;
+  function toast(msg, btnLabel, fn) {
+    toastEl.innerHTML = esc(msg);
+    if (btnLabel) toastEl.appendChild(h("button", { text: btnLabel, on: { click: function () { toastEl.style.display = "none"; fn(); } } }));
+    toastEl.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(function () { toastEl.style.display = "none"; }, 6500);
+  }
+  function dialog(title, bodyHTML, buttons, onOpen) {
+    var box = h("div", { class: "box", html: "<h3>" + esc(title) + "</h3>" + bodyHTML + '<div class="err" id="chs-err"></div>' });
+    var row = h("div", { class: "row" });
+    buttons.forEach(function (b) {
+      row.appendChild(h("button", { class: "chs-b " + (b.cls || ""), text: b.label, on: { click: function () { if (b.fn && b.fn(box) === false) return; closeModal(); } } }));
+    });
+    box.appendChild(row); modal.innerHTML = ""; modal.appendChild(box); modal.style.display = "flex";
+    var first = box.querySelector("input,textarea,select"); if (first) setTimeout(function () { first.focus(); first.select && first.select(); }, 30);
+    if (onOpen) onOpen(box);
+    return box;
+  }
+  function closeModal() { modal.style.display = "none"; }
+  function err(box, m) { box.querySelector("#chs-err").textContent = m; return false; }
+  function confirmBox(title, msg, yesLabel, fn, danger) {
+    dialog(title, "<p>" + msg + "</p>", [{ label: "Tidak", fn: null }, { label: yesLabel, cls: danger ? "dan" : "pri", fn: fn }]);
+  }
+
+  /* ------------------------------------------------------------------ selection */
+  var editing = false, sel = null, hov = null;
+  var LEVELS = [".grid", ".tiles", ".oKdM2c", ".JNdkSc", ".chs-btn-wrap", "section"];
+  function kind(el) {
+    if (!el) return "";
+    if (el.matches("a")) return "Butang / pautan";
+    if (el.matches(".grid,.tiles")) return "Kumpulan butang";
+    if (el.matches("img")) return "Gambar";
+    if (el.matches("h1,h2,h3,h4")) return "Tajuk";
+    if (el.matches("p")) return "Teks";
+    if (el.matches("section")) return "Seksyen";
+    if (el.matches(".JNdkSc")) return "Lajur";
+    if (el.matches(".chs-btn-wrap")) return "Butang";
+    if (el.matches(".oKdM2c")) return "Kotak";
+    return "Elemen";
+  }
+  function pickTarget(t) {
+    if (!t || isUI(t) || !MAIN.contains(t) || t === MAIN) return null;
+    var a = t.closest("a"); if (a && MAIN.contains(a)) return a;
+    var x = t.closest("img,h1,h2,h3,p"); if (x && MAIN.contains(x)) return x;
+    for (var i = 0; i < LEVELS.length; i++) { var c = t.closest(LEVELS[i]); if (c && MAIN.contains(c)) return c; }
+    return null;
+  }
+  function select(el, scroll) {
+    deselect(); if (!el) return; sel = el; el.classList.add("chs-sel");
+    if (scroll) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("chs-flash"); setTimeout(function () { el.classList.remove("chs-flash"); }, 3000); }
+    refresh();
+  }
+  function deselect() { if (sel) sel.classList.remove("chs-sel"); sel = null; refresh(); }
+  function linksOf(el) { if (!el) return []; if (el.matches("a")) return [el]; return Array.prototype.slice.call(el.querySelectorAll("a[href]")); }
+  function label(el) { var ct = el.querySelector && el.querySelector(".ct,.tt"); var t = (el.matches && el.matches("a") && ct) ? txt(ct) : (el.matches && el.matches("section") && el.querySelector("h2")) ? txt(el.querySelector("h2")) : txt(el); if (!t && el.querySelector) { var im = el.querySelector("img"); t = im ? "(gambar)" : ""; } if (!t && el.matches && el.matches("a")) { var c = el.closest(".JNdkSc"); t = c ? "(gambar) " + txt(c).slice(0, 40) : "(gambar)"; } return t.slice(0, 70) || "(tanpa teks)"; }
+  function isPlaceholder(a) { return /pautan-belum-diisi\.html/.test(a.getAttribute("href") || ""); }
+
+  function refresh() {
+    var info = panel.querySelector("#chs-sel-info");
+    if (!sel) info.innerHTML = "Klik mana-mana <b>butang, gambar atau seksyen</b> pada halaman untuk memilihnya.";
+    else {
+      var ls = linksOf(sel), u = ls.length ? ls[0].getAttribute("href") : "";
+      info.innerHTML = '<span class="k">' + kind(sel) + "</span><b>" + esc(label(sel)) + "</b>" +
+        (u ? '<div class="u">🔗 ' + (isPlaceholder(ls[0]) ? '<span style="color:#c06000;font-weight:600">Belum ada pautan</span>' : esc(u)) + (ls.length > 1 ? " (+" + (ls.length - 1) + " lagi)" : "") + "</div>" : "");
+    }
+    var need = { link: !!sel, text: !!sel && !sel.matches("img"), up: !!sel, down: !!sel, dup: !!sel, del: !!sel, parent: !!sel };
+    for (var k in need) panel.querySelectorAll('[data-a="' + k + '"]').forEach(function (b) { b.disabled = !need[k]; });
+    panel.querySelector('[data-a="undo"]').disabled = pos <= 0;
+    panel.querySelector('[data-a="redo"]').disabled = pos >= hist.length - 1;
+  }
+
+  /* ------------------------------------------------------------------ edit mode */
+  function enter() {
+    editing = true; document.body.classList.add("chs-editing"); refresh(); renderHistory();
+    try { if (!localStorage.getItem("chs-editor-guide")) { help(); localStorage.setItem("chs-editor-guide", "1"); } } catch (e) {}
+  }
+  function exit() { editing = false; deselect(); if (hov) hov.classList.remove("chs-hov"); document.body.classList.remove("chs-editing"); }
+  fab.addEventListener("click", enter);
+
+  window.addEventListener("click", function (e) {
+    if (!editing || isUI(e.target)) return;
+    if (!MAIN.contains(e.target)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (justDragged) { justDragged = false; return; }
+    var t = pickTarget(e.target);
+    if (t && sel && (t === sel || sel.contains(t)) && t !== sel) t = sel; // keep larger selection when clicking inside it
+    select(t);
+  }, true);
+  document.addEventListener("mouseover", function (e) {
+    if (!editing || dragging) return;
+    var t = pickTarget(e.target);
+    if (hov && hov !== t) hov.classList.remove("chs-hov");
+    hov = t; if (t && t !== sel) t.classList.add("chs-hov");
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    if (!editing) return;
+    if (modal.style.display === "flex") { if (e.key === "Escape") closeModal(); return; }
+    if (e.target.matches && e.target.matches("input,textarea")) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); }
+    else if (e.key === "Delete" && sel) actDel();
+    else if (e.key === "Escape") deselect();
+  }, true);
+
+  /* ------------------------------------------------------------------ drag & drop */
+  var dragging = false, justDragged = false, dragStart = null, dropTarget = null, dropBefore = true;
+  function siblingsOf(el) { return Array.prototype.filter.call(el.parentElement.children, function (c) { return c !== el && !isUI(c) && c.offsetParent !== null; }); }
+  function horizontal(el) {
+    var s = Array.prototype.filter.call(el.parentElement.children, function (c) { return !isUI(c) && c.offsetParent !== null; });
+    if (s.length < 2) return false; var a = s[0].getBoundingClientRect(), b = s[1].getBoundingClientRect(); return Math.abs(a.top - b.top) < 20;
+  }
+  document.addEventListener("dragstart", function (e) { if (editing && !isUI(e.target)) e.preventDefault(); }, true);
+  document.addEventListener("pointerdown", function (e) {
+    if (!editing || !sel || isUI(e.target) || !sel.contains(e.target) || e.button !== 0) return;
+    dragStart = { x: e.clientX, y: e.clientY };
+  }, true);
+  document.addEventListener("pointermove", function (e) {
+    if (!dragStart) return;
+    if (!dragging) { if (Math.abs(e.clientX - dragStart.x) + Math.abs(e.clientY - dragStart.y) < 8) return; dragging = true; sel.classList.add("chs-drag"); }
+    e.preventDefault();
+    var under = document.elementFromPoint(e.clientX, e.clientY), sibs = siblingsOf(sel), horiz = horizontal(sel);
+    dropTarget = null;
+    for (var i = 0; i < sibs.length; i++) if (sibs[i].contains(under)) { dropTarget = sibs[i]; break; }
+    if (!dropTarget) { drop.style.display = "none"; return; }
+    var r = dropTarget.getBoundingClientRect();
+    dropBefore = horiz ? e.clientX < r.left + r.width / 2 : e.clientY < r.top + r.height / 2;
+    drop.style.display = "block";
+    if (horiz) { drop.style.left = (dropBefore ? r.left - 4 : r.right) + "px"; drop.style.top = r.top + "px"; drop.style.width = "5px"; drop.style.height = r.height + "px"; }
+    else { drop.style.left = r.left + "px"; drop.style.top = (dropBefore ? r.top - 4 : r.bottom) + "px"; drop.style.width = r.width + "px"; drop.style.height = "5px"; }
+  }, true);
+  document.addEventListener("pointerup", function () {
+    if (!dragStart) return; dragStart = null; drop.style.display = "none";
+    if (!dragging) return; dragging = false; justDragged = true; sel.classList.remove("chs-drag");
+    if (dropTarget) { dropTarget.parentElement.insertBefore(sel, dropBefore ? dropTarget : dropTarget.nextSibling); commit("Pindah: " + label(sel)); }
+    else toast("Lepaskan di atas elemen lain dalam kumpulan yang sama untuk memindah.");
+  }, true);
+
+  /* ------------------------------------------------------------------ actions */
+  var PAGES = [["home.html", "Laman Utama"], ["pentadbiran.html", "Pentadbiran"], ["kurikulum.html", "Kurikulum"],
+    ["hal-ehwal-murid.html", "Hal Ehwal Murid"], ["kokurikulum.html", "Kokurikulum"], ["erph.html", "eRPH"],
+    ["teachers-e-world.html", "Teachers' e-World"], ["program-aktiviti.html", "Program & Aktiviti"], ["senarai-guru.html", "Senarai Guru & Staf"]];
+  var ICON_LINK = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+  var ICON_GO = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+  function metaFor(u) { if (!u || /pautan-belum-diisi\.html/.test(u)) return "Belum ada pautan"; if (/drive\.google\.com/.test(u)) return "Folder Google Drive"; if (/^https?:/.test(u)) return "Laman web luar"; return "Halaman dalam laman ini"; }
+  function normURL(u) {
+    u = (u || "").trim(); if (!u) return "";
+    if (/^(www\.|drive\.google|docs\.google|sites\.google)/i.test(u)) u = "https://" + u;
+    return u;
+  }
+  function validURL(u) { return /^https?:\/\/[^\s]+\.[^\s]+/i.test(u) || /^[\w-]+\.html(#.*)?$/i.test(u) || /^mailto:/i.test(u) || u === "#"; }
+  function setLink(a, url, newTab) {
+    a.setAttribute("href", url);
+    if (newTab) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); } else a.removeAttribute("target");
+    var j = a.closest("[data-jslink]"); if (j) j.setAttribute("data-jslink", url);
+    a.querySelectorAll("[data-jslink]").forEach(function (n) { n.setAttribute("data-jslink", url); });
+    a.style.outline = "";
+    if (a.classList.contains("card")) { var m = a.querySelector(".cm"); if (m && /^(Belum ada pautan|Folder Google Drive|Laman web luar|Halaman dalam laman ini)$/.test(m.textContent.trim())) m.textContent = metaFor(url); a.classList.toggle("ph", /pautan-belum-diisi\.html/.test(url)); }
+  }
+
+  function actLink(target, presetURL) {
+    target = target || sel; if (!target) return toast("Pilih butang dahulu.");
+    var ls = linksOf(target);
+    if (!ls.length) {
+      return confirmBox("Tiada pautan di sini", "Elemen ini tiada pautan. Mahu <b>tambah butang baharu</b> di sini?", "Tambah butang", function () { actAddBtn(); });
+    }
+    var a = ls[0], old = a.getAttribute("href") || "";
+    var col = a.closest("section") || a.parentElement;
+    var twins = Array.prototype.filter.call(col.querySelectorAll("a[href]"), function (x) { return x !== a && x.getAttribute("href") === old; });
+    var opts = PAGES.map(function (p) { return '<option value="' + p[0] + '">' + esc(p[1]) + "</option>"; }).join("");
+    dialog("🔗 Tukar pautan", '\
+<label>Butang</label><div>' + esc(label(a)) + '</div>\
+<label for="chs-url">Pautan baharu</label><input type="text" id="chs-url" value="' + esc(presetURL || (isPlaceholder(a) ? "" : old)) + '" placeholder="Tampal pautan Google Drive / laman web di sini">\
+<div class="hint">Salin pautan dari Google Drive (Kongsi → Salin pautan) dan tampal di sini.</div>\
+<label for="chs-page">…atau pilih halaman dalam laman ini</label><select id="chs-page"><option value="">— pilih —</option>' + opts + '</select>\
+<label><input type="checkbox" id="chs-tab"' + (a.getAttribute("target") === "_blank" || !old || isPlaceholder(a) ? " checked" : "") + '> Buka dalam tab baharu</label>' +
+      (twins.length ? '<label><input type="checkbox" id="chs-twins"' + (isPlaceholder(a) ? "" : " checked") + '> Tukar juga ' + twins.length + ' pautan lain dalam seksyen ini yang menggunakan pautan lama yang sama</label>' : "") +
+      '<div class="hint">Pautan lama: ' + esc(isPlaceholder(a) ? "(belum ada)" : old) + "</div>",
+      [{ label: "Batal" },
+       { label: "Uji pautan", fn: function (box) { var u = normURL(box.querySelector("#chs-url").value); if (!validURL(u)) return err(box, "Pautan tidak sah. Pastikan bermula dengan https://"); window.open(u, "_blank"); return false; } },
+       { label: "Simpan", cls: "pri", fn: function (box) {
+          var u = normURL(box.querySelector("#chs-url").value);
+          if (!validURL(u)) return err(box, "Pautan tidak sah. Contoh: https://drive.google.com/drive/folders/....");
+          var nt = box.querySelector("#chs-tab").checked, tw = box.querySelector("#chs-twins");
+          setLink(a, u, nt); if (tw && tw.checked) twins.forEach(function (x) { setLink(x, u, nt); });
+          commit("Tukar pautan: " + label(a));
+        } }],
+      function (box) { box.querySelector("#chs-page").addEventListener("change", function () { if (this.value) { box.querySelector("#chs-url").value = this.value; box.querySelector("#chs-tab").checked = false; } }); });
+  }
+
+  function textNodesHost(el) {
+    var ct = el.querySelector(".ct,.tt"); if (ct) return [ct];
+    var spans = el.querySelectorAll("span.C9DxTc"); if (spans.length) return Array.prototype.slice.call(spans);
+    var p = el.querySelector("p"); if (p && !el.matches("p")) return [p];
+    return [el];
+  }
+  function actText() {
+    if (!sel) return toast("Pilih elemen dahulu.");
+    var target = sel;
+    if (target.matches("section,.JNdkSc,.oKdM2c")) {
+      var hd = target.querySelector("h2") || target.querySelector("h1,h3,a,p"); if (!hd) return toast("Tiada teks untuk ditukar di sini.");
+      target = hd;
+    }
+    var cur = txt(target);
+    dialog("✏️ Tukar teks", '<label for="chs-t">Teks</label><textarea id="chs-t" rows="3">' + esc(cur) + "</textarea>",
+      [{ label: "Batal" }, { label: "Simpan", cls: "pri", fn: function (box) {
+        var v = box.querySelector("#chs-t").value.trim(); if (!v) return err(box, "Teks tidak boleh kosong. Gunakan 'Padam' jika mahu buang.");
+        var hosts = textNodesHost(target); hosts[0].textContent = v; for (var i = 1; i < hosts.length; i++) hosts[i].textContent = "";
+        commit("Tukar teks: " + v.slice(0, 40));
+      } }]);
+  }
+  function move(dir) {
+    if (!sel) return; var s = dir < 0 ? sel.previousElementSibling : sel.nextElementSibling;
+    while (s && isUI(s)) s = dir < 0 ? s.previousElementSibling : s.nextElementSibling;
+    if (!s) return toast(dir < 0 ? "Sudah berada paling atas dalam kumpulan ini. Cuba 'Pilih lebih besar'." : "Sudah berada paling bawah dalam kumpulan ini. Cuba 'Pilih lebih besar'.");
+    sel.parentElement.insertBefore(sel, dir < 0 ? s : s.nextSibling); sel.scrollIntoView({ block: "center", behavior: "smooth" });
+    commit((dir < 0 ? "Naik: " : "Turun: ") + label(sel));
+  }
+  function actDup() {
+    if (!sel) return; var c = sel.cloneNode(true); c.classList.remove("chs-sel", "chs-hov"); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
+    sel.parentElement.insertBefore(c, sel.nextSibling); var l = label(sel); select(c, true); commit("Salin: " + l);
+  }
+  function actDel() {
+    if (!sel) return; var l = label(sel), k = kind(sel);
+    confirmBox("🗑 Padam " + k.toLowerCase() + "?", "Padam <b>" + esc(l) + "</b>?<br><br>Jangan risau — anda boleh kembalikan dengan <b>Batal (Undo)</b> atau dari <b>Sejarah</b>.", "Ya, padam", function () {
+      var el = sel; deselect(); el.remove(); commit("Padam " + k.toLowerCase() + ": " + l);
+    }, true);
+  }
+  function actParent() {
+    if (!sel) return; var p = sel.parentElement;
+    while (p && p !== MAIN) { for (var i = 0; i < LEVELS.length; i++) if (p.matches(LEVELS[i])) { select(p, false); return; } p = p.parentElement; }
+    toast("Ini sudah elemen paling besar (seksyen).");
+  }
+  function makeCard(lbl, url) {
+    var a = h("a", { class: "card", href: url || "pautan-belum-diisi.html" });
+    a.innerHTML = '<span class="ic">' + ICON_LINK + '</span><span class="cb"><span class="ct"></span><span class="cm"></span></span><span class="go">' + ICON_GO + "</span>";
+    a.querySelector(".ct").textContent = lbl; a.querySelector(".cm").textContent = metaFor(url);
+    if (!url) a.classList.add("ph");
+    if (url && /^https?:/.test(url)) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); }
+    return a;
+  }
+  function makeBtn(lbl, url) {
+    if (document.querySelector("main .grid") || !document.querySelector(".tyJCtd")) return makeCard(lbl, url);
+    var wrap = h("p", { class: "chs-btn-wrap" });
+    var a = h("a", { class: "chs-btn", href: url || "pautan-belum-diisi.html", text: lbl });
+    if (url && /^https?:/.test(url)) a.setAttribute("target", "_blank");
+    wrap.appendChild(a); return wrap;
+  }
+  function insertNear(node) {
+    if (sel) {
+      if (node.matches && node.matches("a.card")) {
+        var g = sel.matches(".grid") ? sel : sel.closest(".grid");
+        if (g && sel.matches("a.card")) { g.insertBefore(node, sel.nextSibling); return; }
+        if (!g) { var s0 = sel.closest("section"); g = s0 && s0.querySelector(".grid"); if (s0 && !g) { g = h("div", { class: "grid" }); (s0.querySelector(".wrap") || s0).appendChild(g); } }
+        if (g) { g.appendChild(node); return; }
+      }
+      if (sel.matches("section")) { var inner = sel.querySelector(".chs-btn-row") || sel.querySelector(".tyJCtd") || sel.querySelector(".mYVXT") || sel; inner.appendChild(node); return; }
+      var anchor = sel.closest(".oKdM2c,.chs-btn-wrap,.chs-btn-row>a") || sel;
+      if (sel.matches("a.chs-btn") && sel.parentElement.classList.contains("chs-btn-row")) { sel.parentElement.insertBefore(node.firstChild, sel.nextSibling); return; }
+      anchor.parentElement.insertBefore(node, anchor.nextSibling); return;
+    }
+    var secs = MAIN.querySelectorAll("section"), last = secs[secs.length - 1];
+    if (node.matches && node.matches("a.card") && last) { var lg = last.querySelector(".grid"); if (!lg) { lg = h("div", { class: "grid" }); (last.querySelector(".wrap") || last).appendChild(lg); } lg.appendChild(node); return; }
+    (last || MAIN).appendChild(node);
+  }
+  function actAddBtn(presetLabel, presetURL) {
+    dialog("➕ Tambah butang baharu", '\
+<label for="chs-bl">Nama butang</label><input type="text" id="chs-bl" value="' + esc(presetLabel || "") + '" placeholder="cth: LAPORAN TAHUNAN 2027">\
+<label for="chs-bu">Pautan (boleh diisi kemudian)</label><input type="text" id="chs-bu" value="' + esc(presetURL || "") + '" placeholder="https://drive.google.com/...">\
+<div class="hint">' + (sel ? "Butang akan diletak selepas: <b>" + esc(label(sel)) + "</b>" : "Tiada elemen dipilih — butang akan diletak di hujung halaman. (Pilih elemen dahulu untuk letak di tempat lain.)") + "</div>",
+      [{ label: "Batal" }, { label: "Tambah", cls: "pri", fn: function (box) {
+        var l = box.querySelector("#chs-bl").value.trim(), u = normURL(box.querySelector("#chs-bu").value);
+        if (!l) return err(box, "Sila isi nama butang.");
+        if (u && !validURL(u)) return err(box, "Pautan tidak sah. Biarkan kosong jika belum ada.");
+        var node = makeBtn(l, u), a = node.matches("a") ? node : node.querySelector("a"); insertNear(node); select(a.parentElement && a.parentElement.classList.contains("chs-btn-wrap") ? a.parentElement : a, true);
+        commit("Tambah butang: " + l);
+      } }]);
+  }
+  function actAddSec(presetTitle) {
+    dialog("➕ Tambah seksyen baharu", '\
+<label for="chs-st">Tajuk seksyen</label><input type="text" id="chs-st" value="' + esc(presetTitle || "") + '" placeholder="cth: PROGRAM KHAS 2027">\
+<label for="chs-sd">Keterangan ringkas (pilihan)</label><textarea id="chs-sd" rows="2"></textarea>\
+<label for="chs-sb">Nama butang pertama (pilihan)</label><input type="text" id="chs-sb" placeholder="cth: BUKA FOLDER">\
+<label for="chs-su">Pautan butang (pilihan)</label><input type="text" id="chs-su" placeholder="https://drive.google.com/...">\
+<label for="chs-sc">Warna latar</label><select id="chs-sc"><option value="">Putih</option><option value="alt">Krim (seperti tema)</option></select>\
+<div class="hint">' + (sel ? "Seksyen akan diletak selepas seksyen yang dipilih." : "Seksyen akan diletak di hujung halaman.") + "</div>",
+      [{ label: "Batal" }, { label: "Tambah", cls: "pri", fn: function (box) {
+        var t = box.querySelector("#chs-st").value.trim(); if (!t) return err(box, "Sila isi tajuk seksyen.");
+        var d = box.querySelector("#chs-sd").value.trim(), bl = box.querySelector("#chs-sb").value.trim(), bu = normURL(box.querySelector("#chs-su").value);
+        if (bu && !validURL(bu)) return err(box, "Pautan tidak sah.");
+        var sec = h("section", { class: "sec " + box.querySelector("#chs-sc").value });
+        var inner = h("div", { class: "wrap" }, [h("div", { class: "sec-h" }, [h("h2", { text: t }), d ? h("p", { text: d }) : null])]);
+        var row = h("div", { class: "grid" });
+        if (bl) row.appendChild(makeCard(bl, bu));
+        inner.appendChild(row); sec.appendChild(inner);
+        var ref = sel ? sel.closest("section") : null;
+        if (ref) ref.parentElement.insertBefore(sec, ref.nextSibling); else MAIN.appendChild(sec);
+        select(sec, true); commit("Tambah seksyen: " + t);
+      } }]);
+  }
+  function allButtons() {
+    var seen = [], out = [];
+    MAIN.querySelectorAll("a[href]").forEach(function (a) { var l = label(a); if (/^\(gambar\)/.test(l) && !isPlaceholder(a)) return; out.push(a); });
+    return out;
+  }
+  function score(q, t) {
+    q = q.toLowerCase().trim(); t = t.toLowerCase(); if (!q) return 0; if (t === q) return 100; if (t.indexOf(q) > -1) return 80 - Math.min(30, t.length - q.length);
+    var w = q.split(/\s+/), hit = w.filter(function (x) { return x.length > 1 && t.indexOf(x) > -1; }).length; return hit ? 40 * hit / w.length : 0;
+  }
+  function findButtons(q) {
+    return allButtons().map(function (a) { return { a: a, s: score(q, txt(a.closest(".JNdkSc") && !txt(a) ? a.closest(".JNdkSc") : a)) }; })
+      .filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 6);
+  }
+  function actFind() {
+    dialog("🔍 Cari butang", '<label for="chs-fq">Taip sebahagian nama butang</label><input type="text" id="chs-fq" placeholder="cth: minit"><div id="chs-fr" style="margin-top:10px"></div>',
+      [{ label: "Tutup" }], function (box) {
+        var inp = box.querySelector("#chs-fq"), out = box.querySelector("#chs-fr");
+        inp.addEventListener("input", function () {
+          out.innerHTML = ""; findButtons(inp.value).forEach(function (r) {
+            out.appendChild(h("button", { class: "chs-b", style: "display:block;width:100%;text-align:left;margin-bottom:6px", text: label(r.a) + (isPlaceholder(r.a) ? "  🟧" : ""),
+              on: { click: function () { closeModal(); select(r.a, true); } } }));
+          });
+        });
+      });
+  }
+  function markPlaceholders() { /* CSS handles the orange outline; nothing to do */ }
+  function actEmpty() {
+    var ph = allButtons().filter(isPlaceholder);
+    var reply = panel.querySelector("#chs-reply");
+    if (!ph.length) { reply.innerHTML = "✔ Semua butang di halaman ini sudah ada pautan."; return; }
+    reply.innerHTML = "<b>" + ph.length + " butang belum ada pautan:</b><br>";
+    ph.forEach(function (a) {
+      var x = h("a", { text: label(a) }); x.addEventListener("click", function () { select(a, true); actLink(a); });
+      reply.appendChild(x); reply.appendChild(h("br"));
+    });
+  }
+
+  /* ------------------------------------------------------------------ assistant (rule-based) */
+  var URLRX = /((?:https?:\/\/|www\.)\S+|[\w-]+\.html)/i;
+  function say(html) { panel.querySelector("#chs-reply").innerHTML = html; }
+  function suggest(q, then) {
+    var r = findButtons(q);
+    if (!r.length) { say("Maaf, tiada butang bernama <b>" + esc(q) + "</b> di halaman ini. Cuba 🔍 Cari butang."); return; }
+    if (r[0].s >= 80 || r.length === 1) { select(r[0].a, true); then(r[0].a); return; }
+    say("Butang mana satu?<br>"); var box = panel.querySelector("#chs-reply");
+    r.forEach(function (x) { var l = h("a", { text: label(x.a) }); l.addEventListener("click", function () { select(x.a, true); then(x.a); }); box.appendChild(l); box.appendChild(h("br")); });
+  }
+  function ask(raw) {
+    var q = (raw || "").trim(); if (!q) return; var lq = q.toLowerCase(), m;
+    if (/^(bantuan|help|tolong|\?)$/.test(lq)) return say("Contoh arahan:<br>• <b>cari</b> MINIT CURAI<br>• <b>tukar pautan</b> MINIT CURAI <b>ke</b> https://...<br>• <b>tukar nama</b> PBPPP <b>kepada</b> PBPPP 2027<br>• <b>padam</b> GAMBAR PORTRAIT<br>• <b>tambah butang</b> LAPORAN 2027 https://...<br>• <b>tambah seksyen</b> PROGRAM KHAS<br>• <b>naik</b> / <b>turun</b> (untuk elemen dipilih)<br>• <b>butang belum ada pautan</b><br>• <b>batal</b> / <b>ulang</b> / <b>simpan</b>");
+    if (/^(batal|undo|undur)/.test(lq)) return undo();
+    if (/^(ulang|redo)/.test(lq)) return redo();
+    if (/^(simpan|muat turun|download)/.test(lq)) return download();
+    if (/(belum|tiada|kosong).*(pautan|link)|(pautan|link).*(belum|kosong)/.test(lq)) return actEmpty();
+    if (/^naik\b/.test(lq)) return sel ? move(-1) : say("Pilih elemen dahulu.");
+    if (/^turun\b/.test(lq)) return sel ? move(1) : say("Pilih elemen dahulu.");
+    if ((m = q.match(/^(?:tukar|ubah|change)\s+(?:pautan|link|url)\s+(.+?)\s+(?:ke|kepada|to|=)\s+(\S+)$/i))) {
+      var url = normURL(m[2]); if (!validURL(url)) return say("Pautan <b>" + esc(m[2]) + "</b> tidak sah.");
+      return suggest(m[1], function (a) { actLink(a, url); });
+    }
+    if ((m = q.match(/^(?:tukar|ubah|change)\s+(?:pautan|link|url)\s+(.+)$/i))) return suggest(m[1], function (a) { actLink(a); });
+    if ((m = q.match(/^(?:tukar|ubah)\s+(?:nama|teks|tajuk)\s+(.+?)\s+(?:ke|kepada|to)\s+(.+)$/i))) {
+      var nv = m[2];
+      return suggest(m[1], function (a) { var hs = textNodesHost(a); hs[0].textContent = nv; for (var i = 1; i < hs.length; i++) hs[i].textContent = ""; commit("Tukar teks: " + nv); say("✔ Nama ditukar kepada <b>" + esc(nv) + "</b>."); });
+    }
+    if ((m = q.match(/^(?:padam|buang|delete|hapus)\s+(?:butang\s+)?(.+)$/i))) return suggest(m[1], function () { actDel(); });
+    if ((m = q.match(/^(?:tambah|add)\s+(?:butang|button)\s+(.+)$/i))) {
+      var rest = m[1], u = (rest.match(URLRX) || [])[0] || ""; var l = rest.replace(u, "").replace(/\s+(ke|pautan|link)\s*$/i, "").trim();
+      return actAddBtn(l, u);
+    }
+    if ((m = q.match(/^(?:tambah|add)\s+(?:seksyen|section|bahagian)\s*(.*)$/i))) return actAddSec(m[1]);
+    if ((m = q.match(/^(?:cari|pilih|find|select)\s+(.+)$/i))) return suggest(m[1], function (a) { say("✔ Dipilih: <b>" + esc(label(a)) + "</b>. Pilih tindakan di atas (Tukar pautan, Padam, dll.)."); });
+    // fallback: treat as a button name
+    var r = findButtons(q);
+    if (r.length) return suggest(q, function (a) { say("✔ Dipilih: <b>" + esc(label(a)) + "</b>. Apa mahu dibuat? Tekan <b>🔗 Tukar pautan</b>, <b>✏️ Tukar teks</b> atau <b>🗑 Padam</b>."); });
+    say("Saya kurang faham. Taip <b>bantuan</b> untuk contoh arahan.");
+  }
+
+  /* ------------------------------------------------------------------ history UI, export/import, download */
+  function renderHistory() {
+    Store.list(PAGE).then(function (l) {
+      var box = panel.querySelector("#chs-hist"); if (!box) return;
+      l.sort(function (a, b) { return b.time - a.time; });
+      box.innerHTML = l.length ? "" : '<div style="font-size:13.5px;color:#777">Belum ada perubahan. Setiap perubahan akan disimpan di sini secara automatik.</div>';
+      l.slice(0, 60).forEach(function (s) {
+        var d = new Date(s.time);
+        var row = h("div", { class: "chs-hrow" }, [h("span", { html: esc(s.label) + "<small>" + d.toLocaleDateString("ms-MY") + " " + d.toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" }) + "</small>" })]);
+        row.appendChild(h("button", { class: "chs-b", text: "Pulihkan", on: { click: function () {
+          confirmBox("Pulihkan versi ini?", "Halaman akan kembali kepada versi <b>" + esc(s.label) + "</b>.<br>Versi semasa tetap disimpan dalam sejarah.", "Ya, pulihkan", function () {
+            applyHTML(s.html); commit("Pulih versi: " + s.label);
+          });
+        } } }));
+        box.appendChild(row);
+      });
+    });
+  }
+  function downloadBlob(name, data, type) {
+    var a = h("a", { href: URL.createObjectURL(new Blob([data], { type: type })), download: name }); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function stamp() { var d = new Date(); function p(n) { return ("0" + n).slice(-2); } return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()); }
+  function exportBackup() {
+    Store.all().then(function (all) {
+      downloadBlob("sandaran-laman-chs-" + stamp() + ".json", JSON.stringify({ app: "chs-editor", version: 1, exported: new Date().toISOString(), snaps: all }), "application/json");
+      toast("💾 Fail sandaran dimuat turun. Simpan di tempat selamat (cth. Google Drive).");
+    });
+  }
+  function importBackup() {
+    var inp = h("input", { type: "file", accept: ".json,application/json" });
+    inp.addEventListener("change", function () {
+      var f = inp.files[0]; if (!f) return; var r = new FileReader();
+      r.onload = function () {
+        try {
+          var j = JSON.parse(r.result); if (j.app !== "chs-editor") throw 0;
+          var n = 0; j.snaps.forEach(function (s) { delete s.id; s.label = s.label + " (import)"; Store.add(s); n++; });
+          setTimeout(renderHistory, 400); toast("📂 " + n + " sandaran diimport. Pilih versi dari Sejarah untuk dipulihkan.");
+        } catch (e) { toast("Fail ini bukan sandaran Pembantu Laman CHS."); }
+      };
+      r.readAsText(f);
+    });
+    inp.click();
+  }
+  function download() {
+    var html = cleanHTML(MAIN);
+    var doc = document.documentElement.cloneNode(true);
+    doc.querySelectorAll(".chs-ui").forEach(function (n) { n.remove(); });
+    var b = doc.querySelector("body"); b.classList.remove("chs-editing"); b.style.marginRight = "";
+    var m = doc.querySelector('[jsname="ZBtY8b"]') || b; m.innerHTML = html;
+    downloadBlob(PAGE, "<!DOCTYPE html>\n" + doc.outerHTML, "text/html");
+    dialog("⬇ Halaman dimuat turun", "<p>Fail <b>" + esc(PAGE) + "</b> telah dimuat turun.</p><p>Untuk simpan perubahan secara kekal:</p><ol><li>Buka folder laman (cth. <i>SMJK_Katholik_Melaka_site</i>).</li><li>Simpan fail lama sebagai sandaran (cth. namakan <i>" + esc(PAGE.replace(".html", "")) + "-lama.html</i>).</li><li>Letakkan fail yang baru dimuat turun di tempatnya.</li></ol><p class=\"hint\">Sejarah perubahan dalam pelayar ini tidak terjejas.</p>",
+      [{ label: "Faham", cls: "pri" }]);
+    Store.add({ page: PAGE, time: Date.now(), label: "Dimuat turun sebagai fail", html: html });
+  }
+  function restoreOriginal() {
+    Store.list(PAGE).then(function (l) {
+      var o = l.filter(function (s) { return s.keep; }).sort(function (a, b) { return a.time - b.time; })[0];
+      var html = o ? o.html : ORIGINAL;
+      confirmBox("Kembali ke versi asal fail?", "Semua perubahan akan dibuang dari paparan, tetapi <b>masih disimpan dalam Sejarah</b> dan boleh dipulihkan bila-bila masa.", "Ya, kembali ke asal", function () {
+        applyHTML(html); commit("Kembali ke versi asal fail");
+      });
+    });
+  }
+  function help() {
+    dialog("Selamat datang ke Pembantu Laman 👋", '\
+<p><b>1. Pilih</b> — klik mana-mana butang, gambar atau seksyen. Ia akan bergaris biru.</p>\
+<p><b>2. Ubah</b> — tekan butang di panel kanan: <i>Tukar pautan, Tukar teks, Naik/Turun, Salin, Padam, Tambah butang / seksyen</i>.</p>\
+<p><b>3. Pindah</b> — tekan dan seret elemen yang dipilih ke kedudukan baharu (garisan merah menunjukkan tempat).</p>\
+<p><b>4. Selamat</b> — setiap perubahan disimpan automatik. Tekan <b>↶ Batal</b> untuk undur, atau pulihkan mana-mana versi dalam <b>Sejarah</b>.</p>\
+<p><b>5. Simpan kekal</b> — tekan <b>⬇ Muat turun halaman ini</b> dan gantikan fail dalam folder laman.</p>\
+<p class="hint">Butang bergaris jingga putus-putus = belum ada pautan. Pintasan: Ctrl+Z (batal), Ctrl+Y (ulang), Delete (padam), Esc (nyahpilih).</p>',
+      [{ label: "Mula", cls: "pri" }]);
+  }
+
+  /* ------------------------------------------------------------------ panel wiring */
+  panel.addEventListener("click", function (e) {
+    var chip = e.target.closest(".chs-chip"); if (chip) { var qi = panel.querySelector("#chs-q"); qi.value = chip.textContent; ask(qi.value); return; }
+    var b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
+    ({ exit: exit, help: help, parent: actParent, find: actFind, link: function () { actLink(); }, text: actText, up: function () { move(-1); }, down: function () { move(1); },
+       dup: actDup, del: actDel, addbtn: function () { actAddBtn(); }, addsec: function () { actAddSec(); }, empty: actEmpty, undo: undo, redo: redo,
+       orig: restoreOriginal, export: exportBackup, import: importBackup, download: download,
+       ask: function () { ask(panel.querySelector("#chs-q").value); } })[b.getAttribute("data-a")]();
+  });
+  panel.querySelector("#chs-q").addEventListener("keydown", function (e) { if (e.key === "Enter") ask(this.value); });
+
+  /* ------------------------------------------------------------------ boot: original backup + restore saved edits */
+  Store.list(PAGE).then(function (l) {
+    var hasOrig = l.some(function (s) { return s.keep && s.base === ORIGINAL_HASH; });
+    if (!hasOrig) return Store.add({ page: PAGE, time: Date.now(), label: "Versi asal fail (" + now() + ")", html: ORIGINAL, keep: true, base: ORIGINAL_HASH });
+  }).then(function () { return Store.getCur(PAGE); }).then(function (cur) {
+    if (cur && cur.html && cur.html !== ORIGINAL) {
+      if (cur.base === ORIGINAL_HASH) {
+        pushHist("Versi asal fail", ORIGINAL); applyHTML(cur.html); pushHist("Suntingan tersimpan", cur.html);
+        var bn = h("div", { class: "chs-banner chs-ui" }, [h("b", { text: "✏️ Halaman ini memaparkan suntingan anda yang belum dimuat turun sebagai fail." })]);
+        bn.appendChild(h("button", { class: "chs-b pri", text: "Buka Pembantu", on: { click: function () { bn.remove(); enter(); } } }));
+        bn.appendChild(h("button", { class: "chs-b", text: "Tutup", on: { click: function () { bn.remove(); } } }));
+        document.body.appendChild(bn);
+      } else {
+        pushHist("Versi asal fail", ORIGINAL);
+        var bn2 = h("div", { class: "chs-banner chs-ui" }, [h("b", { text: "ℹ️ Fail halaman ini telah dikemas kini. Suntingan lama anda tidak dipaparkan, tetapi masih ada dalam Sejarah." })]);
+        bn2.appendChild(h("button", { class: "chs-b", text: "Lihat Sejarah", on: { click: function () { bn2.remove(); enter(); } } }));
+        bn2.appendChild(h("button", { class: "chs-b", text: "Tutup", on: { click: function () { bn2.remove(); Store.delCur(PAGE); } } }));
+        document.body.appendChild(bn2);
+      }
+    } else pushHist("Versi asal fail", ORIGINAL);
+    refresh();
+  }).catch(function () { pushHist("Versi asal fail", ORIGINAL); });
+})();

@@ -1,0 +1,55 @@
+LAMAN PENGURUSAN SMJK KATHOLIK MELAKA - versi 2 (reka bentuk baharu, 6 Disember 2026)
+==================================================================================
+
+CARA BUKA
+  Klik dua kali index.html (atau home.html). Semua halaman berfungsi tanpa internet,
+  kecuali butang yang membuka Google Drive / sistem KPM.
+
+SUSUNAN LAMAN (paling banyak 2 lapisan)
+  Menu atas  ->  Halaman (Pentadbiran, Kurikulum, HEM, Kokurikulum, eRPH, Teachers' e-World,
+                 Program & Aktiviti, Guru & Staf)
+  Halaman    ->  Butang yang terus membuka folder Google Drive atau sistem.
+  Tiada menu lungsur (dropdown) dan tiada seksyen tersembunyi.
+
+MENYUNTING (untuk pentadbir)
+  1. Klik "Sunting Laman" (bawah kanan).
+  2. Klik butang / tajuk / seksyen untuk memilihnya.
+  3. Guna: Tukar pautan, Tukar teks, Naik/Turun, Salin, Padam, Tambah butang, Tambah seksyen,
+     atau seret (drag) butang ke tempat lain.
+  4. Setiap perubahan disimpan sebagai sandaran. Batal (Ctrl+Z), Ulang (Ctrl+Y),
+     "Versi asal fail" dan senarai Sejarah boleh memulihkan apa-apa perubahan.
+  5. "Muat turun halaman ini" untuk menyimpan fail HTML yang telah disunting, kemudian
+     gantikan fail lama dalam folder ini.
+
+BUTANG BERTANDA JINGGA (belum ada pautan)
+  Admin DELIMa (pertanyaan), ID DELIMa, Carian ID DELIMa CHS.
+  Senarai penuh: pautan-belum-diisi.html
+
+FOLDER GOOGLE DRIVE
+  Folder induk: LAMAN CHS - FOLDER BUTANG (SMJK KATHOLIK MELAKA)
+  https://drive.google.com/drive/folders/1Ch9zgP9EGv67J0Mdfx-uWsWiHtxVqJps
+  Akses: "Sesiapa yang mempunyai pautan - Pemapar". Semua 37 subfolder mewarisi tetapan ini.
+  Fail yang dimasukkan ke folder ini boleh dilihat oleh sesiapa yang ada pautan.
+
+  Folder KURIKULUM CHS (Kurikulum 2027, 2026, arkib 2025, 14 panitia, UASA, PASA, PBD,
+  Analisis SPM, Mesyuarat, Evidence SK@S dll.) adalah TERHAD: hanya boleh dibuka selepas
+  log masuk akaun moe-dl.edu.my yang diberi akses. Ini sesuai untuk pentadbir/guru.
+
+  Folder HEM (11xwYu...) termasuk JPBS (Bantuan Murid) kini TERBUKA kepada sesiapa yang ada
+  pautan. JPBS mengandungi senarai nama murid penerima bantuan. Pemilik folder disarankan
+  menukar akses kepada "Terhad" atau "Ministry Of Education Malaysia".
+
+KEMAS KINI 6.12.2026 (petang)
+  Kurikulum: + Kurikulum 2027, Perancangan Strategik 2027, Laporan Tahunan 2026, Minit 2026,
+             Program Mesra Bijak SPM, SSKD 2026, Arkib 2025, Semua Folder 2026,
+             seksyen baharu "Panitia Mata Pelajaran 2026" (14 panitia).
+  HEM:       + Minit Mesyuarat HEM 2026, Laporan Aktiviti HEM 2026, Semua Folder HEM,
+             Unit Insurans, Program Warga Emas, CLC.
+
+FOTO & SUMBER
+  Foto kampus: Ong Kai Jin, Wikimedia Commons, lesen CC BY-SA 4.0 (kredit di kaki laman).
+  Lencana vektor: Wikimedia Commons (domain awam).
+  Sejarah ringkas: Wikipedia "Catholic High School, Melaka".
+  Fon: Playfair Display & Source Sans 3 (SIL Open Font License), disimpan dalam assets/fonts.
+
+senarai_pautan_katholik.csv - senarai semua butang dan pautannya.
