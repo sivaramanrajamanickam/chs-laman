@@ -127,9 +127,21 @@
   /* ------------------------------------------------------------------ CSS */
   var css = "\
 .chs-ui,.chs-ui *{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;letter-spacing:normal;text-transform:none}\
-#chs-fab{position:fixed;right:22px;bottom:22px;z-index:2147483000;background:#0d2650;font-family:inherit;color:#fff;border:0;border-radius:30px;padding:14px 22px;font-size:18px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}\
-#chs-fab:hover{background:#be1e2d}\
-@media (max-width:640px){#chs-fab{right:14px;bottom:14px;width:52px;height:52px;padding:0;font-size:0;border-radius:50%;opacity:.9}#chs-fab::before{content:'\\270F\\FE0F';font-size:22px}}\
+#chs-fab{position:fixed;right:22px;bottom:22px;z-index:2147483000;display:flex;align-items:center;gap:0;background:none;border:0;padding:0;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}\
+#chs-fab .chs-fab-av{position:relative;z-index:2;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#fdf6e3 55%,#f1dfb0 100%);border:3px solid #c99a2e;box-shadow:0 6px 18px rgba(13,38,80,.35);display:flex;align-items:center;justify-content:center;transition:transform .2s}\
+#chs-fab .chs-owl{width:62px;height:62px;animation:chsBob 3.2s ease-in-out infinite;transform-origin:50% 90%}\
+#chs-fab .chs-eyes{animation:chsBlink 5s infinite;transform-origin:32px 28px}\
+#chs-fab .chs-fab-tx{margin-left:-18px;padding:10px 20px 10px 28px;background:#0d2650;color:#fff;border-radius:0 30px 30px 0;box-shadow:0 6px 18px rgba(13,38,80,.3);text-align:left;line-height:1.15;transition:background .2s}\
+#chs-fab .chs-fab-tx b{display:block;font-size:17px;font-weight:700;color:#fff}#chs-fab .chs-fab-tx small{display:block;font-size:12.5px;color:#e8c46a;font-weight:600;letter-spacing:.3px}\
+#chs-fab .chs-fab-bub{position:absolute;left:0;bottom:86px;background:#fff;color:#1c2533;border:1.5px solid #c99a2e;border-radius:14px;padding:9px 13px;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.15);opacity:0;transform:translateY(6px);transition:all .2s;pointer-events:none}\
+#chs-fab .chs-fab-bub::after{content:'';position:absolute;left:30px;bottom:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#c99a2e}\
+#chs-fab:hover .chs-fab-bub,#chs-fab:focus-visible .chs-fab-bub{opacity:1;transform:none}\
+#chs-fab:hover .chs-fab-av{transform:scale(1.07) rotate(-4deg)}#chs-fab:hover .chs-fab-tx{background:#a8242f}\
+#chs-fab:focus-visible{outline:3px solid #c99a2e;outline-offset:4px;border-radius:40px}\
+@keyframes chsBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes chsBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}\
+@media (prefers-reduced-motion:reduce){#chs-fab .chs-owl,#chs-fab .chs-eyes{animation:none}}\
+.chs-hd-owl{width:34px;height:34px;vertical-align:middle;margin:-6px 6px -4px -2px;background:#fdf6e3;border-radius:50%;border:2px solid #c99a2e}\
+@media (max-width:640px){#chs-fab{right:12px;bottom:12px}#chs-fab .chs-fab-tx,#chs-fab .chs-fab-bub{display:none}#chs-fab .chs-fab-av{width:60px;height:60px}#chs-fab .chs-owl{width:50px;height:50px}}\
 #chs-panel{position:fixed;top:0;right:0;bottom:0;width:380px;z-index:2147483001;background:#fff;box-shadow:-4px 0 18px rgba(0,0,0,.25);display:none;flex-direction:column;font-size:16px;color:#1f1f1f}\
 body.chs-editing #chs-panel{display:flex}body.chs-editing{margin-right:380px!important}body.chs-editing #chs-fab{display:none}\
 #chs-panel header{background:#102a60;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}\
@@ -177,13 +189,14 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
   document.head.appendChild(h("style", { class: "chs-ui", html: css }));
 
   /* ------------------------------------------------------------------ UI shell */
-  var fab = h("button", { id: "chs-fab", class: "chs-ui", title: "Buka Pembantu Laman untuk menyunting halaman ini", text: "✏️ Sunting Laman" });
+  var fab = h("button", { id: "chs-fab", class: "chs-ui", title: "Buka Pembantu Laman untuk menyunting halaman ini", "aria-label": "Sunting Laman - buka Pembantu Laman" });
+  fab.innerHTML = '<span class="chs-fab-bub">Hai! Klik untuk sunting laman.</span><span class="chs-fab-av"><svg class="chs-owl" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="60" rx="15" ry="2.5" fill="rgba(0,0,0,.18)"/><path d="M14 30c0-12 8-20 18-20s18 8 18 20v12c0 9-8 16-18 16s-18-7-18-16z" fill="#163a78"/><path d="M20 40c0-6 5-10 12-10s12 4 12 10v4c0 6-5 10-12 10s-12-4-12-10z" fill="#f3e6c4"/><path d="M24 41q2 2 4 0M30 44q2 2 4 0M36 41q2 2 4 0M27 48q2 2 4 0M33 48q2 2 4 0" stroke="#d9b56a" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M14 34c-4 4-5 10-2 14 3-1 5-4 5-8z" fill="#0d2650"/><path d="M50 34c4 4 5 10 2 14-3-1-5-4-5-8z" fill="#0d2650"/><circle cx="24" cy="28" r="8" fill="#fff"/><circle cx="40" cy="28" r="8" fill="#fff"/><g class="chs-eyes"><circle cx="25" cy="28.5" r="3.6" fill="#1c2533"/><circle cx="39" cy="28.5" r="3.6" fill="#1c2533"/><circle cx="26.2" cy="27.2" r="1.2" fill="#fff"/><circle cx="40.2" cy="27.2" r="1.2" fill="#fff"/></g><path d="M29.5 33l2.5 4 2.5-4z" fill="#e8a317"/><path d="M12 13l20-8 20 8-20 8z" fill="#1c2533"/><path d="M22 17v5c0 2 5 4 10 4s10-2 10-4v-5l-10 4z" fill="#26324a"/><path d="M50 14v9" stroke="#e8c46a" stroke-width="1.6"/><circle cx="50" cy="24" r="2" fill="#e8c46a"/><g transform="rotate(-35 54 46)"><rect x="51" y="34" width="6" height="18" rx="1" fill="#e8c46a"/><rect x="51" y="34" width="6" height="3" fill="#c0392b"/><path d="M51 52l3 5 3-5z" fill="#f3e6c4"/><path d="M53.2 55.6l.8 1.4.8-1.4z" fill="#1c2533"/></g></svg></span><span class="chs-fab-tx"><b>Sunting Laman</b><small>Pembantu Si Bijak</small></span>';
   var drop = h("div", { id: "chs-drop", class: "chs-ui" });
   var toastEl = h("div", { id: "chs-toast", class: "chs-ui" });
   var modal = h("div", { id: "chs-modal", class: "chs-ui" });
   var panel = h("aside", { id: "chs-panel", class: "chs-ui" });
   panel.innerHTML = '\
-<header><b>🧭 Pembantu Laman</b><button data-a="help" style="background:#1a73e8">? Panduan</button><button data-a="exit">Tutup</button></header>\
+<header><b><svg class=\"chs-hd-owl\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"><ellipse cx=\"32\" cy=\"60\" rx=\"15\" ry=\"2.5\" fill=\"rgba(0,0,0,.18)\"/><path d=\"M14 30c0-12 8-20 18-20s18 8 18 20v12c0 9-8 16-18 16s-18-7-18-16z\" fill=\"#163a78\"/><path d=\"M20 40c0-6 5-10 12-10s12 4 12 10v4c0 6-5 10-12 10s-12-4-12-10z\" fill=\"#f3e6c4\"/><path d=\"M24 41q2 2 4 0M30 44q2 2 4 0M36 41q2 2 4 0M27 48q2 2 4 0M33 48q2 2 4 0\" stroke=\"#d9b56a\" stroke-width=\"1.4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M14 34c-4 4-5 10-2 14 3-1 5-4 5-8z\" fill=\"#0d2650\"/><path d=\"M50 34c4 4 5 10 2 14-3-1-5-4-5-8z\" fill=\"#0d2650\"/><circle cx=\"24\" cy=\"28\" r=\"8\" fill=\"#fff\"/><circle cx=\"40\" cy=\"28\" r=\"8\" fill=\"#fff\"/><g class=\"chs-eyes\"><circle cx=\"25\" cy=\"28.5\" r=\"3.6\" fill=\"#1c2533\"/><circle cx=\"39\" cy=\"28.5\" r=\"3.6\" fill=\"#1c2533\"/><circle cx=\"26.2\" cy=\"27.2\" r=\"1.2\" fill=\"#fff\"/><circle cx=\"40.2\" cy=\"27.2\" r=\"1.2\" fill=\"#fff\"/></g><path d=\"M29.5 33l2.5 4 2.5-4z\" fill=\"#e8a317\"/><path d=\"M12 13l20-8 20 8-20 8z\" fill=\"#1c2533\"/><path d=\"M22 17v5c0 2 5 4 10 4s10-2 10-4v-5l-10 4z\" fill=\"#26324a\"/><path d=\"M50 14v9\" stroke=\"#e8c46a\" stroke-width=\"1.6\"/><circle cx=\"50\" cy=\"24\" r=\"2\" fill=\"#e8c46a\"/><g transform=\"rotate(-35 54 46)\"><rect x=\"51\" y=\"34\" width=\"6\" height=\"18\" rx=\"1\" fill=\"#e8c46a\"/><rect x=\"51\" y=\"34\" width=\"6\" height=\"3\" fill=\"#c0392b\"/><path d=\"M51 52l3 5 3-5z\" fill=\"#f3e6c4\"/><path d=\"M53.2 55.6l.8 1.4.8-1.4z\" fill=\"#1c2533\"/></g></svg>Si Bijak</b><button data-a="help" style="background:#1a73e8">? Panduan</button><button data-a="exit">Tutup</button></header>\
 <div id="chs-body">\
  <div class="chs-card"><h4>1. Elemen dipilih</h4><div id="chs-sel-info">Klik mana-mana butang, gambar atau seksyen pada halaman untuk memilihnya.</div>\
   <div class="chs-grid" style="margin-top:10px">\
