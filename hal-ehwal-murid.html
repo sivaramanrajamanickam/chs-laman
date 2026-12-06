@@ -124,6 +124,13 @@ svg{width:1em;height:1em;flex:none}
 @media (max-width:1000px){.org-units{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.org-units{grid-template-columns:1fr}}
 
+.embed-wrap{margin-top:22px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.embed-wrap iframe{display:block;width:100%;height:760px;border:0}
+.embed-empty{margin-top:22px;display:flex;gap:18px;align-items:flex-start;background:#fbfaf7;border:2px dashed #d9cfb8;border-radius:14px;padding:24px 26px}
+.embed-empty .ic{width:52px;height:52px;border-radius:12px;background:#edf1f8;color:var(--navy2);display:flex;align-items:center;justify-content:center;flex:none}.embed-empty .ic svg{width:26px;height:26px}
+.embed-empty>div>b{font-family:var(--serif);font-size:20px;color:var(--navy)}.embed-empty p{margin:6px 0 8px;color:var(--muted)}.embed-empty ol{margin:0;padding-left:20px}.embed-empty li{margin:6px 0}
+@media (max-width:640px){.embed-wrap iframe{height:560px}.embed-empty{flex-direction:column}}
+
 /* history */
 .story{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:start}
 .story-img{border-radius:16px;min-height:420px;background-size:cover;background-position:center;box-shadow:0 12px 30px rgba(13,38,80,.18)}
@@ -196,7 +203,7 @@ body.chs-editing .top{position:static}
 </main>
 <footer class="foot"><div class="wrap foot-in">
  <div class="f-brand"><img src="assets/crest-128.png" alt="" width="54" height="68"><div><b>SMJK Katholik Melaka</b><span>No. 251, Jalan Gajah Berang, 75200 Melaka</span><span class="motto">亲爱忠诚 &middot; 勤学业、重功德、富理想</span></div></div>
- <div class="f-col"><b>Hubungi</b><span>Tel: <a href="tel:062831261">06-283 1261</a></span><span>Faks: 06-292 1995</span><span>E-mel: <a href="mailto:meb2099@moe.edu.my">meb2099@moe.edu.my</a></span><span>Pertanyaan laman: <a class="ph-link" href="pautan-belum-diisi.html#admin-delima-telegram">Admin DELIMa</a></span></div>
+ <div class="f-col"><b>Hubungi</b><span>Tel: <a href="tel:062831261">06-283 1261</a></span><span>Faks: 06-292 1995</span><span>E-mel: <a href="mailto:meb2099@moe.edu.my">meb2099@moe.edu.my</a></span><span>Pertanyaan laman: <a href="https://t.me/norislambinramley" target="_blank" rel="noopener">Admin DELIMa (Cikgu Nor Islam)</a></span></div>
  <div class="f-col"><b>Pautan</b><a href="https://www.facebook.com/share/12Btoj3D2Cr/" target="_blank" rel="noopener">Facebook</a><a href="https://www.youtube.com/@smjkkatholikmelaka" target="_blank" rel="noopener">YouTube</a><a href="https://sites.google.com/moe-dl.edu.my/psschsmelaka" target="_blank" rel="noopener">Pusat Sumber (PSS)</a><a href="https://www.chsmelaka.com/" target="_blank" rel="noopener">e-Kedatangan</a></div>
 </div><div class="wrap credit">Foto kampus: Ong Kai Jin, Wikimedia Commons (CC BY-SA 4.0). Lencana: Wikimedia Commons (domain awam).</div></footer>
 <script src="assets/chs-editor.js"></script>
