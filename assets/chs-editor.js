@@ -287,7 +287,10 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
     if (el.matches(".grid,.tiles")) return "Kumpulan butang";
     if (el.matches("img")) return "Gambar";
     if (el.matches("h1,h2,h3,h4")) return "Tajuk";
-    if (el.matches("p")) return "Teks";
+    if (el.matches(".org span.n")) return "Nama (carta)";
+    if (el.matches(".org span.r,.org-uh,.org-t")) return "Jawatan / tajuk (carta)";
+    if (el.matches("td,th")) return "Sel jadual";
+    if (el.matches("p,li")) return "Teks";
     if (el.matches("section")) return "Seksyen";
     if (el.matches(".JNdkSc")) return "Lajur";
     if (el.matches(".chs-btn-wrap")) return "Butang";
@@ -297,7 +300,7 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
   function pickTarget(t) {
     if (!t || isUI(t) || !MAIN.contains(t) || t === MAIN) return null;
     var a = t.closest("a"); if (a && MAIN.contains(a)) return a;
-    var x = t.closest("img,h1,h2,h3,p"); if (x && MAIN.contains(x)) return x;
+    var x = t.closest("img,h1,h2,h3,p,.org-b>span,.org-ub>span,.org-uh,.org-t,li,td,th"); if (x && MAIN.contains(x)) return x;
     for (var i = 0; i < LEVELS.length; i++) { var c = t.closest(LEVELS[i]); if (c && MAIN.contains(c)) return c; }
     return null;
   }
