@@ -11,7 +11,10 @@
   if (window.__chsEditor) return; window.__chsEditor = true;
 
   var MAIN = document.querySelector('[jsname="ZBtY8b"]') || document.body;
-  var PAGE = (location.pathname.split("/").pop() || "index.html").split("?")[0];
+  var PAGE = decodeURIComponent((location.pathname.split("/").pop() || "home.html").split("?")[0]);
+  if (!/\.html?$/i.test(PAGE)) PAGE = PAGE + ".html";   /* Cloudflare: /kurikulum -> kurikulum.html */
+  if (PAGE === "index.html") PAGE = "home.html";
+  var LOCAL = location.protocol === "file:";
   var MAX_SNAPS = 150;
 
   /* ------------------------------------------------------------------ storage */
@@ -81,6 +84,30 @@
     (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
     return e;
   }
+  function sha256(str) {
+    var data = new TextEncoder().encode(str);
+    if (window.crypto && crypto.subtle && window.isSecureContext) return crypto.subtle.digest("SHA-256", data).then(function (b) { return hex(new Uint8Array(b)); });
+    return Promise.resolve(hex(sha256js(data)));
+  }
+  function hex(a) { var o = ""; for (var i = 0; i < a.length; i++) o += (a[i] < 16 ? "0" : "") + a[i].toString(16); return o; }
+  function sha256js(m) {
+    var K = [], H = [], i, j, p = 0, isP = function (n) { for (var f = 2; f * f <= n; f++) if (n % f === 0) return false; return true; };
+    for (var c = 2; p < 64; c++) if (isP(c)) { if (p < 8) H[p] = (Math.pow(c, 1 / 2) * 4294967296) | 0; K[p++] = (Math.pow(c, 1 / 3) * 4294967296) | 0; }
+    var l = m.length, n = ((l + 9 + 63) >> 6) << 4, w = new Array(n).fill(0);
+    for (i = 0; i < l; i++) w[i >> 2] |= m[i] << (24 - (i % 4) * 8);
+    w[l >> 2] |= 0x80 << (24 - (l % 4) * 8); w[n - 1] = l * 8; w[n - 2] = Math.floor(l / 536870912);
+    var r = function (x, k) { return (x >>> k) | (x << (32 - k)); }, W = [];
+    for (j = 0; j < n; j += 16) {
+      var a = H[0], b = H[1], c2 = H[2], d = H[3], e = H[4], f = H[5], g = H[6], hh = H[7];
+      for (i = 0; i < 64; i++) {
+        W[i] = i < 16 ? w[j + i] | 0 : (r(W[i - 2], 17) ^ r(W[i - 2], 19) ^ (W[i - 2] >>> 10)) + W[i - 7] + (r(W[i - 15], 7) ^ r(W[i - 15], 18) ^ (W[i - 15] >>> 3)) + W[i - 16] | 0;
+        var t1 = hh + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i] | 0, t2 = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c2) ^ (b & c2)) | 0;
+        hh = g; g = f; f = e; e = d + t1 | 0; d = c2; c2 = b; b = a; a = t1 + t2 | 0;
+      }
+      H[0] = H[0] + a | 0; H[1] = H[1] + b | 0; H[2] = H[2] + c2 | 0; H[3] = H[3] + d | 0; H[4] = H[4] + e | 0; H[5] = H[5] + f | 0; H[6] = H[6] + g | 0; H[7] = H[7] + hh | 0;
+    }
+    var out = new Uint8Array(32); for (i = 0; i < 32; i++) out[i] = (H[i >> 2] >>> (24 - (i % 4) * 8)) & 255; return out;
+  }
   function hash(s) { var x = 5381; for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function txt(el) { return (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim(); }
@@ -143,6 +170,8 @@
 .chs-hd-owl{width:34px;height:34px;vertical-align:middle;margin:-6px 6px -4px -2px;background:#fdf6e3;border-radius:50%;border:2px solid #c99a2e}\
 @media (max-width:640px){#chs-fab{right:12px;bottom:12px}#chs-fab .chs-fab-tx,#chs-fab .chs-fab-bub{display:none}#chs-fab .chs-fab-av{width:60px;height:60px}#chs-fab .chs-owl{width:50px;height:50px}}\
 #chs-panel{position:fixed;top:0;right:0;bottom:0;width:380px;z-index:2147483001;background:#fff;box-shadow:-4px 0 18px rgba(0,0,0,.25);display:none;flex-direction:column;font-size:16px;color:#1f1f1f}\
+#chs-fab:not(.on){display:none!important}#chs-panel footer .full{grid-column:1/-1}#chs-panel footer .lo{grid-column:1/-1;background:none;border:0;color:#5b6475;font-size:13.5px;text-decoration:underline;padding:2px}\
+#chs-modal input[type=password]{width:100%;font-size:16px;padding:10px;border:1px solid #c9cfdd;border-radius:8px}.chs-ok{background:#e6f4ea;border:1px solid #9fd3ad;border-radius:8px;padding:10px;margin:8px 0}\
 body.chs-editing #chs-panel{display:flex}body.chs-editing{margin-right:380px!important}body.chs-editing #chs-fab{display:none}\
 #chs-panel header{background:#102a60;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}\
 #chs-panel header b{font-size:19px;flex:1}#chs-panel header button{background:#be1e2d;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:15px;cursor:pointer}\
@@ -222,7 +251,7 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
    <button class="chs-b wide" data-a="import">📂 Import sandaran (.json)</button></div>\
   <div id="chs-hist" style="margin-top:10px"></div></div>\
 </div>\
-<footer><button class="chs-b pri" data-a="download">⬇ Muat turun halaman ini</button><button class="chs-b" data-a="exit">Selesai</button></footer>';
+<footer><button class="chs-b pri full" data-a="publish" id="chs-pub" hidden>🚀 Terbitkan halaman ini</button><button class="chs-b" data-a="download">⬇ Muat turun</button><button class="chs-b" data-a="exit">Selesai</button><button class="lo" data-a="logout" id="chs-lo" hidden>Log keluar penyunting</button></footer>';
   [fab, drop, toastEl, modal, panel].forEach(function (n) { document.body.appendChild(n); });
 
   /* ------------------------------------------------------------------ toast & modal */
@@ -303,6 +332,10 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
   }
   function exit() { editing = false; deselect(); if (hov) hov.classList.remove("chs-hov"); document.body.classList.remove("chs-editing"); }
   fab.addEventListener("click", enter);
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href="?sunting"]'); if (!a) return;
+    e.preventDefault(); loginDialog();
+  });
 
   window.addEventListener("click", function (e) {
     if (!editing || isUI(e.target)) return;
@@ -645,16 +678,133 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
     });
     inp.click();
   }
+  function stripRuntime(root) {
+    root.querySelectorAll(".chs-ui").forEach(function (n) { n.remove(); });
+    root.querySelectorAll("tr[style]").forEach(function (n) { n.style.display = ""; if (!n.getAttribute("style")) n.removeAttribute("style"); });
+    var nv = root.querySelector("#nav"); if (nv) nv.classList.remove("open");
+    var mb = root.querySelector(".menu-btn"); if (mb) mb.setAttribute("aria-expanded", "false");
+  }
+  /* Build the full page file. Uses the file as served (RAW) so header/footer stay exactly as published. */
+  function buildPageHTML() {
+    var tmp = document.createElement("div"); tmp.innerHTML = cleanHTML(MAIN); stripRuntime(tmp);
+    var doc;
+    if (RAW) { doc = new DOMParser().parseFromString(RAW, "text/html"); }
+    else {
+      doc = document.implementation.createHTMLDocument(""); doc.replaceChild(doc.importNode(document.documentElement, true), doc.documentElement);
+      stripRuntime(doc); var b = doc.body; b.classList.remove("chs-editing"); b.style.marginRight = ""; if (!b.getAttribute("class")) b.removeAttribute("class"); if (!b.getAttribute("style")) b.removeAttribute("style");
+    }
+    var m = doc.querySelector('[jsname="ZBtY8b"]') || doc.body; m.innerHTML = tmp.innerHTML;
+    return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML + "\n";
+  }
   function download() {
     var html = cleanHTML(MAIN);
-    var doc = document.documentElement.cloneNode(true);
-    doc.querySelectorAll(".chs-ui").forEach(function (n) { n.remove(); });
-    var b = doc.querySelector("body"); b.classList.remove("chs-editing"); b.style.marginRight = "";
-    var m = doc.querySelector('[jsname="ZBtY8b"]') || b; m.innerHTML = html;
-    downloadBlob(PAGE, "<!DOCTYPE html>\n" + doc.outerHTML, "text/html");
-    dialog("⬇ Halaman dimuat turun", "<p>Fail <b>" + esc(PAGE) + "</b> telah dimuat turun.</p><p>Untuk simpan perubahan secara kekal:</p><ol><li>Buka folder laman (cth. <i>SMJK_Katholik_Melaka_site</i>).</li><li>Simpan fail lama sebagai sandaran (cth. namakan <i>" + esc(PAGE.replace(".html", "")) + "-lama.html</i>).</li><li>Letakkan fail yang baru dimuat turun di tempatnya.</li></ol><p class=\"hint\">Sejarah perubahan dalam pelayar ini tidak terjejas.</p>",
+    downloadBlob(PAGE, buildPageHTML(), "text/html");
+    dialog("⬇ Halaman dimuat turun", "<p>Fail <b>" + esc(PAGE) + "</b> telah dimuat turun.</p>" + (ED.backend ? "<p class=\"hint\">Lebih mudah: tekan <b>🚀 Terbitkan halaman ini</b> untuk simpan terus ke laman.</p>" : "") + "<p>Untuk simpan perubahan secara kekal:</p><ol><li>Buka folder laman (cth. <i>SMJK_Katholik_Melaka_site</i>).</li><li>Simpan fail lama sebagai sandaran (cth. namakan <i>" + esc(PAGE.replace(".html", "")) + "-lama.html</i>).</li><li>Letakkan fail yang baru dimuat turun di tempatnya.</li></ol><p class=\"hint\">Sejarah perubahan dalam pelayar ini tidak terjejas.</p>",
       [{ label: "Faham", cls: "pri" }]);
     Store.add({ page: PAGE, time: Date.now(), label: "Dimuat turun sebagai fail", html: html });
+  }
+
+  /* ------------------------------------------------------------------ editor login + publish (Terbitkan) */
+  var ED = { backend: null, url: null, info: null, token: null, exp: 0 };
+  var RAW = null, BASE = null;           /* file as served when this page was opened, and its SHA-256 */
+  var API = ["api/sunting", "simpan.php"];
+  try { var sv = JSON.parse(localStorage.getItem("chs-ed") || "null"); if (sv && sv.exp > Date.now()) { ED.token = sv.token; ED.exp = sv.exp; ED.url = sv.url; } } catch (e) {}
+  function unlocked() { if (LOCAL || ED.token) return true; try { return sessionStorage.getItem("chs-ed-local") === "1"; } catch (e) { return false; } }
+  function post(url, obj) {
+    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj), cache: "no-store", credentials: "same-origin" })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: "Jawapan pelayan tidak sah (" + r.status + ")." }; }).then(function (j) { j._status = r.status; return j; }); });
+  }
+  function detect(force) {
+    if (LOCAL) return Promise.resolve(null);
+    try { if (!force && !ED.token && sessionStorage.getItem("chs-ed-local") === "1") return Promise.resolve(null); } catch (e) {}
+    if (ED.info) return Promise.resolve(ED.info);
+    var list = ED.url ? [ED.url].concat(API.filter(function (u) { return u !== ED.url; })) : API.slice();
+    function tryNext(i) {
+      if (i >= list.length) return null;
+      return post(list[i], { action: "status" }).then(function (j) {
+        if (j && j.ok && j.backend) { ED.url = list[i]; ED.backend = j.backend; ED.info = j; return j; }
+        return tryNext(i + 1);
+      }, function () { return tryNext(i + 1); });
+    }
+    return tryNext(0);
+  }
+  function loadRaw() {
+    if (LOCAL) return Promise.resolve();
+    return fetch(location.href.split("#")[0], { cache: "no-store", credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (t) { if (t && t.indexOf('jsname="ZBtY8b"') > -1) { RAW = t; return sha256(t).then(function (hx) { BASE = hx; }); } }).catch(function () {});
+  }
+  function saveTok() { try { localStorage.setItem("chs-ed", JSON.stringify({ token: ED.token, exp: ED.exp, url: ED.url })); } catch (e) {} }
+  function showEditorUI() {
+    fab.classList.add("on");
+    panel.querySelector("#chs-pub").hidden = !(ED.backend && ED.token);
+    panel.querySelector("#chs-lo").hidden = !ED.token;
+  }
+  function logout() {
+    ED.token = null; ED.exp = 0; try { localStorage.removeItem("chs-ed"); sessionStorage.removeItem("chs-ed-local"); } catch (e) {}
+    exit(); fab.classList.remove("on"); toast("Anda telah log keluar sebagai penyunting.");
+  }
+  function loginDialog() {
+    if (unlocked() && (LOCAL || ED.token)) { showEditorUI(); enter(); return; }
+    var box = dialog("🔐 Log masuk penyunting", '<p>Masukkan kata laluan penyunting untuk menyunting dan menerbitkan halaman.</p><input type="password" id="chs-pw" autocomplete="current-password" placeholder="Kata laluan penyunting"><p class="hint" id="chs-li-note">Menyemak pelayan…</p>',
+      [{ label: "Batal" }, { label: "Masuk", cls: "pri", fn: function (bx) { doLogin(bx); return false; } }]);
+    box.querySelector("#chs-pw").addEventListener("keydown", function (e) { if (e.key === "Enter") doLogin(box); });
+    detect(true).then(function (inf) {
+      var note = box.querySelector("#chs-li-note"); if (!note) return;
+      if (!inf) {
+        note.innerHTML = "Pelayan ini tidak menyokong penerbitan terus. Anda masih boleh menyunting dalam pelayar ini dan <b>memuat turun</b> fail halaman.";
+        var row = box.querySelector(".row");
+        row.insertBefore(h("button", { class: "chs-b", text: "Sunting tanpa terbit", on: { click: function () { try { sessionStorage.setItem("chs-ed-local", "1"); } catch (e) {} closeModal(); afterUnlock(); } } }), row.lastChild);
+      } else if (!inf.ready) note.innerHTML = "⚠️ Penerbitan belum dikonfigurasi di pelayan (" + esc(inf.backend) + "). Rujuk BACA_SAYA.";
+      else note.textContent = "Pelayan: " + (inf.backend === "cloudflare" ? "Cloudflare → GitHub" : "Pelayan sekolah") + ". Sesi tamat selepas " + (inf.hours || 12) + " jam.";
+    });
+  }
+  function doLogin(box) {
+    var pw = box.querySelector("#chs-pw").value; if (!pw) return err(box, "Sila masukkan kata laluan.");
+    err(box, "Menyemak…");
+    detect(true).then(function (inf) {
+      if (!inf) return err(box, "Penerbitan tidak tersedia di pelayan ini. Tekan \"Sunting tanpa terbit\".");
+      return post(ED.url, { action: "login", password: pw }).then(function (j) {
+        if (!j.ok) return err(box, j.error || "Gagal log masuk.");
+        ED.token = j.token; ED.exp = Date.now() + (j.hours || 12) * 3600e3 - 60e3; saveTok(); closeModal(); afterUnlock();
+        toast("✔ Log masuk penyunting berjaya.");
+      });
+    }).catch(function () { err(box, "Tidak dapat menghubungi pelayan."); });
+  }
+  function afterUnlock() { if (!booted) boot(); detect().then(function () { showEditorUI(); }); loadRaw(); enter(); }
+
+  function publish() {
+    if (!ED.token || !ED.backend) return loginDialog();
+    var name = ""; try { name = localStorage.getItem("chs-ed-name") || ""; } catch (e) {}
+    var box = dialog("🚀 Terbitkan " + PAGE, '<p>Perubahan pada halaman ini akan disimpan terus ke laman dan dilihat oleh semua pengguna.</p><label>Nama anda (untuk rekod)</label><input type="text" id="chs-nm" maxlength="40" value="' + esc(name) + '" placeholder="cth. Pn. Lim">' +
+      (ED.backend === "cloudflare" ? '<p class="hint">Laman dikemas kini dalam kira-kira 1 minit selepas diterbitkan.</p>' : '<p class="hint">Salinan fail lama disimpan dalam folder <i>sandaran</i> di pelayan.</p>'),
+      [{ label: "Batal" }, { label: "🚀 Terbitkan", cls: "pri", fn: function (bx) { go(bx); return false; } }]);
+    function go(bx) {
+      var nm = bx.querySelector("#chs-nm").value.trim(); if (!nm) return err(bx, "Sila isi nama anda.");
+      try { localStorage.setItem("chs-ed-name", nm); } catch (e) {}
+      err(bx, "Menerbitkan…"); bx.querySelectorAll(".row button").forEach(function (b) { b.disabled = true; });
+      var ready = BASE ? Promise.resolve() : loadRaw();
+      ready.then(function () {
+        var html = buildPageHTML();
+        return post(ED.url, { action: "publish", token: ED.token, page: PAGE, html: html, baseHash: BASE, name: nm }).then(function (j) {
+          bx.querySelectorAll(".row button").forEach(function (b) { b.disabled = false; });
+          if (j.ok) {
+            closeModal(); BASE = j.hash; RAW = html;
+            var cl = cleanHTML(MAIN);
+            Store.add({ page: PAGE, time: Date.now(), label: "🚀 Diterbitkan oleh " + nm, html: cl }).then(renderHistory);
+            Store.setCur(PAGE, { html: cl, base: ORIGINAL_HASH, time: Date.now(), published: true });
+            dialog("✔ Berjaya diterbitkan", '<div class="chs-ok"><b>' + esc(PAGE) + '</b> telah disimpan.</div>' + (j.live ? "<p>" + esc(j.live) + "</p>" : "") + (j.commit ? '<p class="hint"><a href="' + esc(j.commit) + '" target="_blank" rel="noopener">Lihat rekod perubahan</a></p>' : ""), [{ label: "Baik", cls: "pri" }]);
+            return;
+          }
+          if (j.relogin) { ED.token = null; try { localStorage.removeItem("chs-ed"); } catch (e) {} closeModal(); return loginDialog(); }
+          if (j.conflict) {
+            closeModal();
+            return dialog("⚠️ Halaman telah berubah", "<p>" + esc(j.error) + "</p><p>Suntingan anda <b>tidak</b> disimpan ke laman supaya kerja orang lain tidak tertimpa. Suntingan anda masih selamat dalam Sejarah pelayar ini.</p><p>Langkah dicadangkan: tekan <b>Eksport sandaran</b>, kemudian <b>Muat semula</b> untuk melihat versi terkini dan ulang perubahan anda.</p>",
+              [{ label: "💾 Eksport sandaran", fn: function () { exportBackup(); } }, { label: "⟳ Muat semula", cls: "pri", fn: function () { Store.delCur(PAGE).then(function () { location.reload(); }); } }]);
+          }
+          err(bx, j.error || "Gagal menerbitkan.");
+        });
+      }).catch(function () { bx.querySelectorAll(".row button").forEach(function (b) { b.disabled = false; }); err(bx, "Tidak dapat menghubungi pelayan. Cuba lagi."); });
+    }
   }
   function restoreOriginal() {
     Store.list(PAGE).then(function (l) {
@@ -671,7 +821,7 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
 <p><b>2. Ubah</b> — tekan butang di panel kanan: <i>Tukar pautan, Tukar teks, Naik/Turun, Salin, Padam, Tambah butang / seksyen</i>.</p>\
 <p><b>3. Pindah</b> — tekan dan seret elemen yang dipilih ke kedudukan baharu (garisan merah menunjukkan tempat).</p>\
 <p><b>4. Selamat</b> — setiap perubahan disimpan automatik. Tekan <b>↶ Batal</b> untuk undur, atau pulihkan mana-mana versi dalam <b>Sejarah</b>.</p>\
-<p><b>5. Simpan kekal</b> — tekan <b>⬇ Muat turun halaman ini</b> dan gantikan fail dalam folder laman.</p>\
+<p><b>5. Simpan kekal</b> — tekan <b>🚀 Terbitkan halaman ini</b> (jika anda log masuk sebagai penyunting), atau <b>⬇ Muat turun</b> dan gantikan fail dalam folder laman.</p>\
 <p class="hint">Butang bergaris jingga putus-putus = belum ada pautan. Pintasan: Ctrl+Z (batal), Ctrl+Y (ulang), Delete (padam), Esc (nyahpilih).</p>',
       [{ label: "Mula", cls: "pri" }]);
   }
@@ -682,20 +832,24 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
     var b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
     ({ exit: exit, help: help, parent: actParent, find: actFind, link: function () { actLink(); }, text: actText, up: function () { move(-1); }, down: function () { move(1); },
        dup: actDup, del: actDel, addbtn: function () { actAddBtn(); }, addsec: function () { actAddSec(); }, empty: actEmpty, undo: undo, redo: redo,
-       orig: restoreOriginal, export: exportBackup, import: importBackup, download: download,
+       orig: restoreOriginal, export: exportBackup, import: importBackup, download: download, publish: publish, logout: logout,
        ask: function () { ask(panel.querySelector("#chs-q").value); } })[b.getAttribute("data-a")]();
   });
   panel.querySelector("#chs-q").addEventListener("keydown", function (e) { if (e.key === "Enter") ask(this.value); });
 
   /* ------------------------------------------------------------------ boot: original backup + restore saved edits */
+  var booted = false;
+  function boot() {
+  booted = true; hist = []; pos = -1;
   Store.list(PAGE).then(function (l) {
     var hasOrig = l.some(function (s) { return s.keep && s.base === ORIGINAL_HASH; });
     if (!hasOrig) return Store.add({ page: PAGE, time: Date.now(), label: "Versi asal fail (" + now() + ")", html: ORIGINAL, keep: true, base: ORIGINAL_HASH });
   }).then(function () { return Store.getCur(PAGE); }).then(function (cur) {
+    if (cur && cur.published && cur.base !== ORIGINAL_HASH) { Store.delCur(PAGE); cur = null; }  /* published version is now live */
     if (cur && cur.html && cur.html !== ORIGINAL) {
       if (cur.base === ORIGINAL_HASH) {
         pushHist("Versi asal fail", ORIGINAL); applyHTML(cur.html); pushHist("Suntingan tersimpan", cur.html);
-        var bn = h("div", { class: "chs-banner chs-ui" }, [h("b", { text: "✏️ Halaman ini memaparkan suntingan anda yang belum dimuat turun sebagai fail." })]);
+        var bn = h("div", { class: "chs-banner chs-ui" }, [h("b", { text: cur.published ? "⏳ Suntingan anda telah diterbitkan dan sedang dikemas kini di laman (biasanya dalam 1 minit)." : (ED.token ? "✏️ Halaman ini memaparkan suntingan anda yang belum diterbitkan." : "✏️ Halaman ini memaparkan suntingan anda yang belum dimuat turun sebagai fail.") })]);
         bn.appendChild(h("button", { class: "chs-b pri", text: "Buka Pembantu", on: { click: function () { bn.remove(); enter(); } } }));
         bn.appendChild(h("button", { class: "chs-b", text: "Tutup", on: { click: function () { bn.remove(); } } }));
         document.body.appendChild(bn);
@@ -709,4 +863,11 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
     } else pushHist("Versi asal fail", ORIGINAL);
     refresh();
   }).catch(function () { pushHist("Versi asal fail", ORIGINAL); });
+  }
+  if (unlocked()) { boot(); showEditorUI(); detect().then(showEditorUI); loadRaw(); }
+  else pushHist("Versi asal fail", ORIGINAL);
+  if (/[?&]sunting\b/.test(location.search)) {
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+    setTimeout(loginDialog, 50);
+  }
 })();
