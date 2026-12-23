@@ -200,6 +200,10 @@ body.chs-editing iframe{pointer-events:none}body.chs-editing [jsname=ZBtY8b] img
 #chs-toast button{margin-left:10px;background:#f0be28;border:0;border-radius:6px;padding:6px 10px;font-weight:600;cursor:pointer}\
 #chs-modal{position:fixed;inset:0;z-index:2147483004;background:rgba(10,20,40,.55);display:none;align-items:center;justify-content:center}\
 #chs-modal .box{background:#fff;border-radius:14px;width:min(560px,92vw);max-height:90vh;overflow:auto;padding:22px;font-size:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)}\
+.chs-pick{margin-top:10px;border:1px solid #e3e6ee;border-radius:10px;background:#fafbfe;padding:10px}.chs-pick input[type=search]{width:100%;font-size:16px;padding:9px;border:1px solid #c9cfdd;border-radius:8px}\
+.chs-nl{max-height:240px;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:4px}.chs-nl button{text-align:left;font:inherit;font-size:15px;background:#fff;border:1px solid #e3e6ee;border-radius:8px;padding:7px 10px;cursor:pointer}\
+.chs-nl button:hover{border-color:#102a60;background:#eef3fb}.chs-nl small{display:block;color:#666;font-size:12.5px}.chs-pick .row2{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;font-size:14px}\
+#chs-modal .chs-pick label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:400}.chs-tbd-on .tbd{outline:3px dashed #e0a100;outline-offset:2px}\
 #chs-modal h3{margin:0 0 12px;font-size:21px;color:#102a60}#chs-modal label{display:block;font-weight:600;margin:12px 0 4px}\
 #chs-modal input[type=text],#chs-modal textarea,#chs-modal select{width:100%;font-size:16px;padding:10px;border:1px solid #c9cfdd;border-radius:8px}\
 #chs-modal .hint{font-size:13.5px;color:#666;margin-top:4px}#chs-modal .err{color:#be1e2d;font-size:14px;margin-top:6px}\
@@ -240,6 +244,8 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
    <button class="chs-b dan" data-a="del">🗑 Padam</button>\
    <button class="chs-b" data-a="addbtn">➕ Tambah butang</button>\
    <button class="chs-b" data-a="addsec">➕ Tambah seksyen</button>\
+   <button class="chs-b" data-a="names" title="Isi nama daripada senarai guru & staf">👥 Pilih nama guru</button>\
+   <button class="chs-b" data-a="tbd" id="chs-tbd-b" hidden>🟨 Jawatan belum diisi</button>\
    <button class="chs-b wide" data-a="empty">🟧 Tunjuk butang tanpa pautan</button></div>\
   <div class="hint" style="font-size:13.5px;color:#666;margin-top:8px">Tip: tekan &amp; seret elemen yang dipilih untuk memindahkannya.</div></div>\
  <div class="chs-card"><h4>3. Tanya pembantu</h4><div class="chs-ask"><input id="chs-q" type="text" placeholder="cth: tukar pautan MINIT CURAI ke https://..."><button class="chs-b pri" data-a="ask">Hantar</button></div>\
@@ -325,7 +331,8 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
       info.innerHTML = '<span class="k">' + kind(sel) + "</span><b>" + esc(label(sel)) + "</b>" +
         (u ? '<div class="u">🔗 ' + (isPlaceholder(ls[0]) ? '<span style="color:#c06000;font-weight:600">Belum ada pautan</span>' : esc(u)) + (ls.length > 1 ? " (+" + (ls.length - 1) + " lagi)" : "") + "</div>" : "");
     }
-    var need = { link: !!sel, text: !!sel && !sel.matches("img"), up: !!sel, down: !!sel, dup: !!sel, del: !!sel, parent: !!sel };
+    refreshTbd();
+    var need = { names: !!sel && !sel.matches("img"), link: !!sel, text: !!sel && !sel.matches("img"), up: !!sel, down: !!sel, dup: !!sel, del: !!sel, parent: !!sel };
     for (var k in need) panel.querySelectorAll('[data-a="' + k + '"]').forEach(function (b) { b.disabled = !need[k]; });
     panel.querySelector('[data-a="undo"]').disabled = pos <= 0;
     panel.querySelector('[data-a="redo"]').disabled = pos >= hist.length - 1;
@@ -336,7 +343,7 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
     editing = true; document.body.classList.add("chs-editing"); refresh(); renderHistory();
     try { if (!localStorage.getItem("chs-editor-guide")) { help(); localStorage.setItem("chs-editor-guide", "1"); } } catch (e) {}
   }
-  function exit() { editing = false; deselect(); if (hov) hov.classList.remove("chs-hov"); document.body.classList.remove("chs-editing"); }
+  function exit() { editing = false; deselect(); if (hov) hov.classList.remove("chs-hov"); document.body.classList.remove("chs-editing", "chs-tbd-on"); }
   fab.addEventListener("click", enter);
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href="?sunting"]'); if (!a) return;
@@ -460,20 +467,92 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
     var p = el.querySelector("p"); if (p && !el.matches("p")) return [p];
     return [el];
   }
-  function actText() {
+  /* ---------- staff name list (for "Akan dimaklumkan" posts) ---------- */
+  var NAMES = null, TBD = "Akan dimaklumkan";
+  function titleName(s) {
+    var LOW = { BIN: "bin", BINTI: "binti", BT: "bt", "B.": "b.", "A/L": "a/l", "A/P": "a/p", ANAK: "anak", AL: "al", BTE: "bte" };
+    return s.trim().split(/\s+/).map(function (w, i) {
+      var u = w.toUpperCase(); if (i && LOW[u]) return LOW[u];
+      return w.toLowerCase().replace(/(^|[.\-(])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+    }).join(" ");
+  }
+  function namesFrom(doc) {
+    var out = [];
+    doc.querySelectorAll("table.tbl").forEach(function (t, ti) {
+      t.querySelectorAll("tbody tr").forEach(function (tr) {
+        var c = tr.querySelectorAll("td"); if (c.length < 3) return;
+        var n = c[1].textContent.trim(); if (!n) return;
+        out.push(ti === 0 ? { n: titleName(n), k: c[2].textContent.trim(), j: (c[4] ? c[4].textContent : "").trim(), o: (c[3] ? c[3].textContent : "").trim() }
+                          : { n: titleName(n), k: "", j: c[2].textContent.trim(), o: "Staf sokongan" });
+      });
+    });
+    return out;
+  }
+  function loadNames() {
+    if (NAMES) return Promise.resolve(NAMES);
+    if (PAGE === "senarai-guru.html") { NAMES = namesFrom(document); return Promise.resolve(NAMES); }
+    if (LOCAL) return Promise.resolve([]);
+    return fetch("senarai-guru.html", { cache: "no-store", credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (t) { NAMES = t ? namesFrom(new DOMParser().parseFromString(t, "text/html")) : []; return NAMES; }).catch(function () { return []; });
+  }
+  function tbdList() { return [].slice.call(MAIN.querySelectorAll(".tbd")).filter(function (n) { return !isUI(n); }); }
+  function refreshTbd() {
+    var b = panel.querySelector("#chs-tbd-b"); if (!b) return;
+    var n = tbdList().length; b.hidden = !n; b.textContent = "🟨 Jawatan belum diisi (" + n + ")";
+  }
+  var tbdIdx = 0;
+  function actTbd() {
+    var l = tbdList(); if (!l.length) return toast("Tiada jawatan 'Akan dimaklumkan' di halaman ini.");
+    var t = l[tbdIdx++ % l.length]; document.body.classList.add("chs-tbd-on");
+    select(t); t.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(function () { actText(true); }, 350);
+  }
+  function actNames() { if (!sel || sel.matches("img")) return toast("Pilih nama atau kotak jawatan dahulu (cth. nama dalam carta)."); actText(true); }
+  function actText(wantPick) {
     if (!sel) return toast("Pilih elemen dahulu.");
     var target = sel;
     if (target.matches("section,.JNdkSc,.oKdM2c")) {
       var hd = target.querySelector("h2") || target.querySelector("h1,h3,a,p"); if (!hd) return toast("Tiada teks untuk ditukar di sini.");
       target = hd;
     }
-    var cur = txt(target);
-    dialog("✏️ Tukar teks", '<label for="chs-t">Teks</label><textarea id="chs-t" rows="3">' + esc(cur) + "</textarea>",
-      [{ label: "Batal" }, { label: "Simpan", cls: "pri", fn: function (box) {
-        var v = box.querySelector("#chs-t").value.trim(); if (!v) return err(box, "Teks tidak boleh kosong. Gunakan 'Padam' jika mahu buang.");
+    var cur = txt(target), role = "";
+    var rb = target.closest(".org-b,.org-ub"); if (rb && rb.querySelector(".r") && rb.querySelector(".r") !== target) role = rb.querySelector(".r").textContent.trim();
+    var box = dialog("✏️ Tukar teks", (role ? '<p class="hint" style="margin:0 0 6px">Jawatan: <b>' + esc(role) + "</b></p>" : "") +
+      '<label for="chs-t">Teks</label><textarea id="chs-t" rows="3">' + esc(cur) + "</textarea>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="chs-b" id="chs-pick-b">👥 Pilih nama guru</button>' +
+      '<button type="button" class="chs-b" id="chs-tbd-set">🟨 Tukar kepada "Akan dimaklumkan"</button></div>' +
+      '<div class="chs-pick" id="chs-pick" hidden><input type="search" id="chs-nq" placeholder="Cari nama, kod atau jawatan (cth. ISL, matematik)">' +
+      '<div class="row2"><label><input type="checkbox" id="chs-add"> Tambah nama (gabung dengan " / ")</label><span id="chs-ncount" style="color:#666"></span></div>' +
+      '<div class="chs-nl" id="chs-nl"></div></div>',
+      [{ label: "Batal" }, { label: "Simpan", cls: "pri", fn: function (bx) {
+        var v = bx.querySelector("#chs-t").value.trim(); if (!v) return err(bx, "Teks tidak boleh kosong. Gunakan 'Padam' jika mahu buang.");
         var hosts = textNodesHost(target); hosts[0].textContent = v; for (var i = 1; i < hosts.length; i++) hosts[i].textContent = "";
-        commit("Tukar teks: " + v.slice(0, 40));
+        if (v === TBD) target.classList.add("tbd"); else { target.classList.remove("tbd"); if (!target.getAttribute("class")) target.removeAttribute("class"); }
+        commit((role ? role + ": " : "Tukar teks: ") + v.slice(0, 40)); refreshTbd();
       } }]);
+    var ta = box.querySelector("#chs-t"), pk = box.querySelector("#chs-pick"), nl = box.querySelector("#chs-nl"), nq = box.querySelector("#chs-nq");
+    box.querySelector("#chs-tbd-set").addEventListener("click", function () { ta.value = TBD; ta.focus(); });
+    function render() {
+      var q = nq.value.trim().toLowerCase(), shown = 0; nl.innerHTML = "";
+      (NAMES || []).forEach(function (p) {
+        if (q && (p.n + " " + p.k + " " + p.j + " " + p.o).toLowerCase().indexOf(q) < 0) return;
+        if (shown++ > 120) return;
+        var b = h("button", { type: "button" }); b.innerHTML = esc(p.n) + "<small>" + esc([p.k, p.o, p.j].filter(Boolean).join(" · ")) + "</small>";
+        b.addEventListener("click", function () {
+          var v = ta.value.trim(), add = box.querySelector("#chs-add").checked && v && v !== TBD;
+          ta.value = add ? v + " / " + p.n : p.n; ta.focus(); toast("✔ " + p.n);
+        });
+        nl.appendChild(b);
+      });
+      box.querySelector("#chs-ncount").textContent = shown ? shown + " nama" : "";
+      if (!shown) nl.innerHTML = '<div class="hint">' + (NAMES && NAMES.length ? "Tiada nama sepadan." : (LOCAL ? "Senarai nama hanya tersedia apabila laman dibuka melalui pelayan (bukan fail terus)." : "Senarai nama tidak dapat dimuatkan.")) + "</div>";
+    }
+    function openPick() {
+      pk.hidden = false; nl.innerHTML = '<div class="hint">Memuatkan senarai nama…</div>';
+      loadNames().then(function () { render(); nq.focus(); });
+    }
+    box.querySelector("#chs-pick-b").addEventListener("click", openPick);
+    nq.addEventListener("input", render);
+    if (wantPick === true || target.classList.contains("tbd") || cur === TBD) openPick();
   }
   function move(dir) {
     if (!sel) return; var s = dir < 0 ? sel.previousElementSibling : sel.nextElementSibling;
@@ -844,7 +923,7 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
     var b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
     ({ exit: exit, help: help, parent: actParent, find: actFind, link: function () { actLink(); }, text: actText, up: function () { move(-1); }, down: function () { move(1); },
        dup: actDup, del: actDel, addbtn: function () { actAddBtn(); }, addsec: function () { actAddSec(); }, empty: actEmpty, undo: undo, redo: redo,
-       orig: restoreOriginal, export: exportBackup, import: importBackup, download: download, publish: publish, logout: logout,
+       orig: restoreOriginal, export: exportBackup, import: importBackup, download: download, publish: publish, logout: logout, names: actNames, tbd: actTbd,
        ask: function () { ask(panel.querySelector("#chs-q").value); } })[b.getAttribute("data-a")]();
   });
   panel.querySelector("#chs-q").addEventListener("keydown", function (e) { if (e.key === "Enter") ask(this.value); });
