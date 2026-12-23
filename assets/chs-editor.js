@@ -287,6 +287,8 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
     if (el.matches(".grid,.tiles")) return "Kumpulan butang";
     if (el.matches("img")) return "Gambar";
     if (el.matches("h1,h2,h3,h4")) return "Tajuk";
+    if (el.matches(".tk-t")) return "Program (takwim)";
+    if (el.matches(".ev .t")) return "Program";
     if (el.matches(".org span.n")) return "Nama (carta)";
     if (el.matches(".org span.r,.org-uh,.org-t")) return "Jawatan / tajuk (carta)";
     if (el.matches("td,th")) return "Sel jadual";
@@ -299,8 +301,9 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
   }
   function pickTarget(t) {
     if (!t || isUI(t) || !MAIN.contains(t) || t === MAIN) return null;
+    if (t.closest && t.closest("[data-chs-pass]")) return null;
     var a = t.closest("a"); if (a && MAIN.contains(a)) return a;
-    var x = t.closest("img,h1,h2,h3,p,.org-b>span,.org-ub>span,.org-uh,.org-t,li,td,th"); if (x && MAIN.contains(x)) return x;
+    var x = t.closest("img,h1,h2,h3,p,.org-b>span,.org-ub>span,.org-uh,.org-t,.tk-t,.ev .t,li,td,th"); if (x && MAIN.contains(x)) return x;
     for (var i = 0; i < LEVELS.length; i++) { var c = t.closest(LEVELS[i]); if (c && MAIN.contains(c)) return c; }
     return null;
   }
@@ -343,6 +346,7 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
   window.addEventListener("click", function (e) {
     if (!editing || isUI(e.target)) return;
     if (!MAIN.contains(e.target)) return;
+    if (e.target.closest && e.target.closest("[data-chs-pass]")) return;   /* page controls (e.g. takwim filters) keep working while editing */
     e.preventDefault(); e.stopImmediatePropagation();
     if (justDragged) { justDragged = false; return; }
     var t = pickTarget(e.target);
@@ -684,6 +688,11 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
   function stripRuntime(root) {
     root.querySelectorAll(".chs-ui").forEach(function (n) { n.remove(); });
     root.querySelectorAll("tr[style]").forEach(function (n) { n.style.display = ""; if (!n.getAttribute("style")) n.removeAttribute("style"); });
+    root.querySelectorAll(".tk-hide,.tk-past,.tk-next,.tk-months a.on").forEach(function (n) { n.classList.remove("tk-hide", "tk-past", "tk-next", "on"); if (!n.getAttribute("class")) n.removeAttribute("class"); });
+    root.querySelectorAll(".tk-units button").forEach(function (b, i) { b.classList.toggle("on", i === 0); b.removeAttribute("aria-pressed"); });
+    root.querySelectorAll("#tk-empty").forEach(function (n) { n.hidden = true; });
+    root.querySelectorAll("#tk-note").forEach(function (n) { n.removeAttribute("style"); });
+    root.querySelectorAll("#tk-q").forEach(function (n) { n.removeAttribute("value"); });
     var nv = root.querySelector("#nav"); if (nv) nv.classList.remove("open");
     var mb = root.querySelector(".menu-btn"); if (mb) mb.setAttribute("aria-expanded", "false");
   }
