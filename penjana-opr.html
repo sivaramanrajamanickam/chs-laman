@@ -223,6 +223,7 @@
 .s-elegan .o-logo-tile{background:transparent}
 .s-heksagon .ob-logos .o-logo-tile{height:96px;background:transparent;padding:0 6px 0 0}
 .s-heksagon .ob-logos .o-crest{height:92px}.s-heksagon .ob-logos .o-kpm{height:80px}
+.s-reben .rb-badge{font-size:21px;width:150px}
 
 /* ======================= APP UI ======================= */
 :root{--ui:#16336e;--ui2:#21489a;--uia:#e0b23c;--bg:#f3f5fa;--card:#fff;--tx:#1b2333;--mut:#667085;--bd:#e3e7ef}
@@ -383,7 +384,7 @@ body.ai-on .ai-tag{display:inline-block}
 </style></head>
 <body data-unit="kurikulum" class="m-form">
 <header class="bar"><div class="bar-in">
- <a class="back" href="pentadbiran.html" title="Kembali ke laman"><img src="assets/opr/lencana-chs.svg" alt=""><span><b>Penjana OPR</b><small>Laporan Satu Muka Surat &middot; SMJK Katholik Melaka</small></span></a>
+ <a class="back" href="pentadbiran.html" title="Kembali ke laman"><img src="assets/opr/lencana-chs.svg" alt=""><span><b>Penjana OPR</b><small>One Page Report &middot; SMJK Katholik Melaka</small></span></a>
  <span class="sp"></span>
  <button class="btn btn-l btn-s" id="bSet" type="button" title="Tetapan"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /> </svg><span class="lbl">Tetapan</span><span class="ai-tag">AI</span></button>
  <button class="btn btn-l btn-s" id="bNew" type="button" title="Mula baharu"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> </svg><span class="lbl">Baharu</span></button>
@@ -538,7 +539,7 @@ function wmHTML(){var w=S.wm||"lencana";if(w==="tiada")return "";return '<div cl
 function oprHTML(){var u=UNITS[S.unit];
  var crest='<div class="o-logo-tile crest" data-ed="crest"><img class="o-crest" src="assets/opr/lencana-chs.png" alt=""></div>';
  var kpm='<div class="o-logo-tile kpm" data-ed="kpm"><img class="o-kpm" src="assets/opr/logo-kpm.png" alt=""></div>';
- var titles='<div class="o-titles"><div class="o-school" data-ed="school">'+esc(S.sekolah||"SMJK KATHOLIK MELAKA")+'</div><div class="o-sub" data-ed="sub">Laporan Satu Muka Surat (OPR)</div><div class="o-unit" data-ed="unit">'+u.full+'</div></div>';
+ var titles='<div class="o-titles"><div class="o-school" data-ed="school">'+esc(S.sekolah||"SMJK KATHOLIK MELAKA")+'</div><div class="o-sub" data-ed="sub">One Page Report (OPR)</div><div class="o-unit" data-ed="unit">'+u.full+'</div></div>';
  var head='<header class="o-head">'+crest+titles+kpm+'</header>';
  var info='<section class="o-info">'+[["Tarikh",tarikhTxt(),"—"],["Masa",masaTxt(),"—"],["Tempat",S.tempat,"—"],["Anjuran",S.anjuran,"—"],["Sasaran",S.sasaran,"—"]].map(function(x){return '<div class="o-i"><span class="o-k">'+x[0]+'</span>'+v(x[1],x[2])+'</div>'}).join("")+'</section>';
  var prog='<div class="o-prog"><span class="o-k">Nama program</span><h1 data-ed="title">'+(S.program?esc(S.program):'<span class="o-empty">Nama program</span>')+'</h1></div>';
@@ -564,17 +565,17 @@ function signB(){return '<div class="ob-sign" data-ed="sign">'+(S.sign?'<img src
 function oprB(){var u=UNITS[S.unit],prog=S.program?esc(S.program):'Nama Program',sch=esc(S.sekolah||"SMJK KATHOLIK MELAKA"),st=S.style,h;
  if(st==="reben"){h='<div class="rb-top"></div><div class="rb-logos" style="display:flex;align-items:center;gap:12px">'+logosB()+'<span class="o-unit" data-ed="unit" style="background:var(--a);color:var(--p);padding:4px 12px;border-radius:999px;font-size:10px">'+u.full+'</span></div>'+
    '<div class="rb-title" data-ed="title" style="font-size:'+tsz(S.program,[52,44,36,29,24])+'px">'+prog+'</div><div class="rb-school" data-ed="school">'+sch+'</div><div class="rb-right" data-slots></div>'+
-   '<div class="rb-badge" data-ed="badge"><span>Laporan Satu Muka Surat</span></div><div class="rb-left ob-fit">'+infoPlain()+secB("rb-sec","Objektif Program",S.objektif,true,"Tambah objektif",1)+secB("rb-sec","Aktiviti Program",S.aktiviti,false,"Tambah aktiviti",1)+
+   '<div class="rb-badge" data-ed="badge"><span>One Page Report</span></div><div class="rb-left ob-fit">'+infoPlain()+secB("rb-sec","Objektif Program",S.objektif,true,"Tambah objektif",1)+secB("rb-sec","Aktiviti Program",S.aktiviti,false,"Tambah aktiviti",1)+
    secB("rb-sec","Impak Program",S.impak,false,"Nyatakan impak",1)+secB("rb-sec","Cadangan Penambahbaikan",S.cadangan,false,"Nyatakan cadangan",1)+'</div>'+
    '<div class="rb-foot"><div class="by"><b>Disediakan oleh</b>'+byB()+'</div>'+signB()+'</div>'}
- else if(st==="panel"){h='<div class="pn-head"><div class="pn-lbl" data-ed="sub">Laporan Satu Muka Surat</div>'+logosB()+'<div class="pn-school" data-ed="school">'+sch+'</div><div class="o-unit" data-ed="unit" style="margin-top:6px;color:var(--p2);font-size:10px">'+u.full+'</div></div>'+
+ else if(st==="panel"){h='<div class="pn-head"><div class="pn-lbl" data-ed="sub">One Page Report</div>'+logosB()+'<div class="pn-school" data-ed="school">'+sch+'</div><div class="o-unit" data-ed="unit" style="margin-top:6px;color:var(--p2);font-size:10px">'+u.full+'</div></div>'+
    '<div class="pn-hero" data-hero></div><div class="pn-banner" data-ed="title" style="font-size:'+tsz(S.program,[44,38,31,25,21])+'px">'+prog+'</div>'+
    '<div class="pn-l"><div class="pn-info">'+infoRows().map(function(r){return '<div class="r"><i>'+r[2]+'</i><div><b>'+r[0]+'</b>'+(r[1]?esc(r[1]):'<span class="o-empty" style="color:#8a8f99">—</span>')+'</div></div>'}).join("")+'</div>'+
    secB("pn-box ob-fit","Aktiviti Program",S.aktiviti,false,"Tambah aktiviti")+secB("pn-box ob-fit","Impak Program",S.impak,false,"Nyatakan impak")+'</div>'+
    '<div class="pn-r">'+secB("pn-box ob-fit","Objektif Program",S.objektif,true,"Tambah objektif")+'<div class="pn-strip" data-strip="1" style="height:150px"></div>'+secB("pn-box ob-fit","Cadangan Penambahbaikan",S.cadangan,false,"Nyatakan cadangan")+'<div class="pn-strip" data-strip="2" style="height:178px"></div></div>'+
    '<div class="pn-foot"><div class="by"><b>Disediakan oleh</b>'+byB()+'</div>'+signB()+'</div>'}
  else{h='<div class="hx-strip"></div><span class="hx-ring" style="width:38px;height:38px;right:56px;top:300px;border-color:#fff"></span><span class="hx-ring" style="width:54px;height:54px;right:300px;top:930px"></span><span class="hx-ring" style="width:22px;height:22px;right:330px;top:995px;border-width:5px"></span>'+
-   '<div class="hx-col"><div class="hx-head">'+logosB()+'<div class="hx-school" data-ed="school">'+sch+'</div><div class="hx-prog" data-ed="sub">PROGRAM</div><div class="hx-name" data-ed="title" style="font-size:'+tsz(S.program,[34,30,25,21,18])+'px">'+prog+'</div><div class="hx-opr" data-ed="unit">Laporan Satu Muka Surat · '+u.n.replace("Unit ","")+'</div>'+
+   '<div class="hx-col"><div class="hx-head">'+logosB()+'<div class="hx-school" data-ed="school">'+sch+'</div><div class="hx-prog" data-ed="sub">PROGRAM</div><div class="hx-name" data-ed="title" style="font-size:'+tsz(S.program,[34,30,25,21,18])+'px">'+prog+'</div><div class="hx-opr" data-ed="unit">One Page Report · '+u.n.replace("Unit ","")+'</div>'+
    '<div class="hx-info">'+infoPlain()+'</div></div><div class="hx-left ob-fit">'+secB("hx-sec","Objektif Program",S.objektif,true,"Tambah objektif")+secB("hx-sec","Aktiviti Program",S.aktiviti,false,"Tambah aktiviti")+
    secB("hx-sec","Impak Program",S.impak,false,"Nyatakan impak")+secB("hx-sec","Cadangan Penambahbaikan",S.cadangan,false,"Nyatakan cadangan")+'</div></div>'+
    '<div class="hx-right" data-slots></div><div class="hx-foot"><b>Disediakan oleh</b>'+signB()+byB()+'</div>'}
