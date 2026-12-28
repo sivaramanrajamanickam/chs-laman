@@ -1,7 +1,9 @@
 // Mod Kreatif AI untuk Penjana OPR (Cloudflare Pages Function: /api/opr-ai). PILIHAN — laman berfungsi tanpanya.
-// Rahsia di Cloudflare (Settings -> Variables and secrets):
-//   ANTHROPIC_API_KEY  kunci API Claude (console.anthropic.com). Tanpa kunci ini, Mod Kreatif disembunyikan.
-// Pilihan: OPR_AI_MODEL (lalai claude-sonnet-5-5)
+// Rahsia di Cloudflare (Settings -> Variables and secrets) — isi SATU sahaja:
+//   GEMINI_API_KEY     kunci API Google Gemini (aistudio.google.com/apikey)   <- digunakan dahulu jika ada
+//   ANTHROPIC_API_KEY  kunci API Claude (console.anthropic.com)
+// Pilihan: OPR_AI_MODEL (lalai gemini-flash-latest bagi Gemini, claude-sonnet-5-5 bagi Claude)
+// Tanpa sebarang kunci, Mod Kreatif disembunyikan.
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 
 const SYS_TEKS = `Anda pembantu penulisan Laporan Satu Muka Surat (OPR) untuk guru sekolah menengah di Malaysia.
@@ -25,10 +27,31 @@ Balas HANYA dengan JSON: {"order":[],"buang":[],"layout":"auto","fokus":[],"nota
 function pickJSON(t) { const m = String(t || "").match(/\{[\s\S]*\}/); if (!m) return null; try { return JSON.parse(m[0]); } catch { return null; } }
 const strs = (a, n) => (Array.isArray(a) ? a : []).map(x => String(x || "").slice(0, 400)).filter(Boolean).slice(0, n);
 
-export async function onRequestGet({ env }) { return json({ ok: true, ai: !!env.ANTHROPIC_API_KEY }); }
+const provider = env => env.GEMINI_API_KEY ? "gemini" : env.ANTHROPIC_API_KEY ? "claude" : "";
+export async function onRequestGet({ env }) { const p = provider(env); return json({ ok: true, ai: !!p, name: p === "gemini" ? "Gemini" : p === "claude" ? "Claude" : "" }); }
+
+async function askGemini(env, system, content) {
+  const parts = content.map(c => c.type === "image" ? { inline_data: { mime_type: c.source.media_type, data: c.source.data } } : { text: c.text });
+  const model = env.OPR_AI_MODEL || "gemini-flash-latest";
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+    method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
+    body: JSON.stringify({ system_instruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts }],
+      generationConfig: { responseMimeType: "application/json", maxOutputTokens: 4096, temperature: 0.4 } }) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j) throw new Error("Gemini tidak dapat dihubungi" + (j && j.error && j.error.message ? ": " + j.error.message : ""));
+  return ((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || "").join("");
+}
+async function askClaude(env, system, content) {
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST", headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: env.OPR_AI_MODEL || "claude-sonnet-5-5", max_tokens: 1500, system, messages: [{ role: "user", content }] }) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j) throw new Error("Claude tidak dapat dihubungi" + (j && j.error && j.error.message ? ": " + j.error.message : ""));
+  return (j.content || []).filter(c => c.type === "text").map(c => c.text).join("");
+}
 
 export async function onRequestPost({ request, env }) {
-  if (!env.ANTHROPIC_API_KEY) return json({ ok: false, error: "Mod Kreatif AI belum disediakan oleh pentadbir laman" }, 503);
+  if (!provider(env)) return json({ ok: false, error: "Mod Kreatif AI belum disediakan oleh pentadbir laman" }, 503);
   const len = Number(request.headers.get("content-length") || 0);
   if (len > 4 * 1024 * 1024) return json({ ok: false, error: "Data terlalu besar" }, 413);
   let d; try { d = await request.json(); } catch { return json({ ok: false, error: "Data tidak sah" }, 400); }
@@ -50,16 +73,9 @@ export async function onRequestPost({ request, env }) {
     system = SYS_GAMBAR;
   } else return json({ ok: false, error: "Tugasan tidak sah" }, 400);
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: env.OPR_AI_MODEL || "claude-sonnet-5-5", max_tokens: 1500, system, messages: [{ role: "user", content }] })
-    });
-    const j = await r.json().catch(() => null);
-    if (!r.ok || !j) return json({ ok: false, error: "Claude tidak dapat dihubungi" + (j && j.error && j.error.message ? ": " + j.error.message : "") }, 502);
-    const text = (j.content || []).filter(c => c.type === "text").map(c => c.text).join("");
+    const text = provider(env) === "gemini" ? await askGemini(env, system, content) : await askClaude(env, system, content);
     const out = pickJSON(text);
     if (!out) return json({ ok: false, error: "Jawapan AI tidak dapat dibaca. Cuba lagi." }, 502);
     return json({ ok: true, result: out });
-  } catch (e) { return json({ ok: false, error: "Ralat rangkaian: " + String(e && e.message || e) }, 502); }
+  } catch (e) { return json({ ok: false, error: String(e && e.message || e) }, 502); }
 }
