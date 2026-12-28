@@ -33,9 +33,13 @@ svg{width:1em;height:1em;flex:none}
 .menu-btn svg{width:20px;height:20px}
 .nav{background:var(--navy2)}
 .nav .wrap{display:flex;flex-wrap:wrap;gap:2px}
-.nav a{color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:13px 15px;border-bottom:3px solid transparent;white-space:nowrap}
+.nav a{color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:13px 12px;border-bottom:3px solid transparent;white-space:nowrap}
 .nav a:hover{background:rgba(255,255,255,.1)}
 .nav a.on{border-bottom-color:var(--gold2);background:rgba(255,255,255,.08)}
+.nav-dd{position:relative;display:flex}
+.nav-sub{display:none;position:absolute;top:100%;left:0;z-index:60;min-width:220px;background:var(--navy2);box-shadow:0 10px 24px rgba(0,0,0,.25);border-top:3px solid var(--gold2)}
+.nav-sub a{display:block;font-size:15px;padding:12px 16px;border-bottom:0}
+.nav-dd:hover .nav-sub,.nav-dd:focus-within .nav-sub{display:block}
 
 /* hero */
 .hero{background-size:cover;background-position:center 55%;color:#fff;padding:64px 0 60px;border-bottom:4px solid var(--gold)}
@@ -167,6 +171,8 @@ svg{width:1em;height:1em;flex:none}
  .nav .wrap{flex-direction:column;padding:6px 16px 12px}
  .nav a{border-bottom:1px solid rgba(255,255,255,.12);border-left:4px solid transparent;padding:14px 12px}
  .nav a.on{border-left-color:var(--gold2);border-bottom-color:rgba(255,255,255,.12)}
+ .nav-dd{display:flex;flex-direction:column}.nav-dd>a,.nav-sub a{display:block}.nav-sub{display:block;position:static;box-shadow:none;border-top:0;min-width:0}
+ .nav-sub a{padding-left:32px;font-size:15px;font-weight:500}
 }
 @media (max-width:820px){
  .story{grid-template-columns:1fr}.story-img{min-height:240px}
@@ -197,7 +203,7 @@ body.chs-editing .top{position:static}
  <a class="brand" href="home.html"><img src="assets/crest-128.png" alt="Lencana SMJK Katholik Melaka" width="46" height="58"><span><b>SMJK Katholik Melaka</b><small>Laman Pengurusan Sekolah<span class="zh"> &middot; 公教中學</span></small></span></a>
  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" onclick="var n=document.getElementById('nav'),o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /> </svg> Menu</button>
 </div>
-<nav id="nav" class="nav" aria-label="Menu utama"><div class="wrap"><a href="home.html">Utama</a><a href="pentadbiran.html">Pentadbiran</a><a href="kurikulum.html">Kurikulum</a><a href="hal-ehwal-murid.html">Hal Ehwal Murid</a><a href="kokurikulum.html">Kokurikulum</a><a href="erph.html">eRPH</a><a href="teachers-e-world.html" class="on" aria-current="page">Teachers&#x27; e-World</a><a href="program-aktiviti.html">Program &amp; Aktiviti</a><a href="senarai-guru.html">Guru &amp; Staf</a></div></nav></header>
+<nav id="nav" class="nav" aria-label="Menu utama"><div class="wrap"><a href="home.html">Utama</a><a href="pentadbiran.html">Pentadbiran</a><a href="kurikulum.html">Kurikulum</a><a href="hal-ehwal-murid.html">Hal Ehwal Murid</a><a href="kokurikulum.html">Kokurikulum</a><a href="erph.html">eRPH</a><div class="nav-dd"><a href="https://sites.google.com/moe-dl.edu.my/psssmjkkatholikmelaka" target="_blank" rel="noopener">Pusat Sumber</a><div class="nav-sub"><a href="https://drive.google.com/drive/folders/1FXIKYEipCTHSosNr_NuJiTPHyAD4TxB-" target="_blank" rel="noopener">Carta Organisasi</a></div></div><a href="teachers-e-world.html" class="on" aria-current="page">Teachers&#x27; e-World</a><a href="program-aktiviti.html">Program &amp; Aktiviti</a><a href="senarai-guru.html">Guru &amp; Staf</a></div></nav></header>
 <section class="hero" style="background-image:linear-gradient(90deg,rgba(9,24,56,.92) 0%,rgba(9,24,56,.78) 45%,rgba(9,24,56,.35) 100%),url('assets/hero-bangunan.jpg')">
  <div class="wrap hero-in"><p class="eyebrow">Sistem &amp; Aplikasi Guru</p><h1>Teachers&#x27; e-World</h1><p class="lead">Pautan pantas ke sistem rasmi KPM dan bahan rujukan guru.</p></div></section>
 <main id="kandungan" jsname="ZBtY8b">
@@ -206,7 +212,7 @@ body.chs-editing .top{position:static}
 <footer class="foot"><div class="wrap foot-in">
  <div class="f-brand"><img src="assets/crest-128.png" alt="" width="54" height="68"><div><b>SMJK Katholik Melaka</b><span>No. 251, Jalan Gajah Berang, 75200 Melaka</span><span class="motto">亲爱忠诚 &middot; 勤学业、重功德、富理想</span></div></div>
  <div class="f-col"><b>Hubungi</b><span>Tel: <a href="tel:062831261">06-283 1261</a></span><span>Faks: 06-292 1995</span><span>E-mel: <a href="mailto:meb2099@moe.edu.my">meb2099@moe.edu.my</a></span><span>Pertanyaan laman: <a href="https://t.me/norislambinramley" target="_blank" rel="noopener">Admin DELIMa (Cikgu Nor Islam)</a></span></div>
- <div class="f-col"><b>Pautan</b><a href="https://www.facebook.com/share/12Btoj3D2Cr/" target="_blank" rel="noopener">Facebook</a><a href="https://www.youtube.com/@smjkkatholikmelaka" target="_blank" rel="noopener">YouTube</a><a href="https://sites.google.com/moe-dl.edu.my/psschsmelaka" target="_blank" rel="noopener">Pusat Sumber (PSS)</a><a href="https://www.chsmelaka.com/" target="_blank" rel="noopener">e-Kedatangan</a></div>
+ <div class="f-col"><b>Pautan</b><a href="https://www.facebook.com/share/12Btoj3D2Cr/" target="_blank" rel="noopener">Facebook</a><a href="https://www.youtube.com/@smjkkatholikmelaka" target="_blank" rel="noopener">YouTube</a><a href="https://sites.google.com/moe-dl.edu.my/psssmjkkatholikmelaka" target="_blank" rel="noopener">Pusat Sumber (PSS)</a><a href="https://www.chsmelaka.com/" target="_blank" rel="noopener">e-Kedatangan</a></div>
 </div><div class="wrap credit">Foto kampus: Ong Kai Jin, Wikimedia Commons (CC BY-SA 4.0). Lencana: Wikimedia Commons (domain awam). <a class="ed-link" href="?sunting" rel="nofollow">Penyunting</a></div></footer>
 <script src="assets/chs-editor.js"></script>
 </body></html>
