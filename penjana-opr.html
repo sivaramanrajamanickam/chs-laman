@@ -699,7 +699,7 @@ function updateSteps(){var d=[true,!!(S.program&&S.tarikh&&S.tempat),filled(S.ob
  return d}
 
 /* ---------------- export ---------------- */
-function fname(){var p=(S.program||"Program").replace(/[^A-Za-z0-9 _-]+/g,"").trim().replace(/\s+/g,"_").slice(0,60)||"Program";return "OPR_"+({kurikulum:"Kurikulum",hem:"HEM",kokurikulum:"Kokurikulum"}[S.unit])+"_"+(S.tarikh||today())+"_"+p+".pdf"}
+function fname(){var c=function(x,n){return String(x||"").replace(/[\\\/:*?"<>|\r\n\t]+/g," ").replace(/\s+/g," ").trim().slice(0,n).trim()};return "OPR_"+(c(S.anjuran,70)||UNITS[S.unit].n)+"_"+(c(S.program,90)||"Program")+".pdf"}
 function makePDF(){var host=$("#render");build(host);var el=host.firstChild;
  return (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){return Promise.all($$("img",el).map(function(im){return im.complete?0:new Promise(function(r){im.onload=im.onerror=r})}))})
  .then(function(){return html2canvas(el,{scale:2.2,useCORS:true,backgroundColor:"#ffffff",logging:false})})
