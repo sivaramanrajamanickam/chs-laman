@@ -202,6 +202,28 @@
 .s-heksagon .hx-foot{font-size:10.5px}
 .s-reben .rb-left .ob-info,.s-heksagon .hx-info{font-size:12px}
 
+/* ---------- watermark & bigger logos ---------- */
+.opr>.o-wm{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.opr>*{z-index:1}
+.opr>.o-body{position:relative}
+.o-wm img{position:absolute;display:block}
+.o-wm.lencana img{left:50%;top:56%;width:600px;height:auto;transform:translate(-50%,-50%);opacity:.075}
+.o-wm.sekolah img{left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.11}
+.s-moden .o-crest{height:96px}.s-moden .o-kpm{height:72px}.s-moden .o-logo-tile{padding:8px 12px}
+.s-elegan .o-head{grid-template-columns:150px 1fr 150px}.s-elegan .o-crest{height:104px}.s-elegan .o-kpm{height:78px}
+.s-dinamik .o-logo-tile{width:112px;height:112px}.s-dinamik .o-crest{height:90px}.s-dinamik .o-kpm{height:68px}
+.ob-logos .o-logo-tile{height:78px;padding:5px 10px}
+.ob-logos .o-crest{height:68px}.ob-logos .o-kpm{height:62px}
+.s-reben .rb-title{top:108px;height:144px}
+.s-panel .pn-head .ob-logos{margin:8px 0 6px}
+.s-panel .pn-school{font-size:28px}
+.s-heksagon .hx-col{width:428px}
+.s-heksagon .hx-sec .ob-h{width:auto}
+.s-heksagon .hx-school{max-width:470px}
+.s-elegan .o-logo-tile{background:transparent}
+.s-heksagon .ob-logos .o-logo-tile{height:96px;background:transparent;padding:0 6px 0 0}
+.s-heksagon .ob-logos .o-crest{height:92px}.s-heksagon .ob-logos .o-kpm{height:80px}
+
 /* ======================= APP UI ======================= */
 :root{--ui:#16336e;--ui2:#21489a;--uia:#e0b23c;--bg:#f3f5fa;--card:#fff;--tx:#1b2333;--mut:#667085;--bd:#e3e7ef}
 body[data-unit=hem]{--ui:#0c5a4c;--ui2:#13806b;--uia:#7fd9b9}
@@ -370,6 +392,8 @@ body.ai-on .ai-tag{display:inline-block}
   <div class="units" id="units"></div>
   <label class="f"><span>Gaya reka bentuk</span></label>
   <div class="styles" id="styles"></div>
+  <label class="f"><span>Tera air (latar separa lutsinar)</span></label>
+  <div class="seg" id="wm"><button type="button" data-v="lencana">Lencana sekolah</button><button type="button" data-v="sekolah">Gambar sekolah</button><button type="button" data-v="tiada">Tiada</button></div>
  </div></div>
 
  <div class="card" data-step="2"><h3><span class="n">2</span>Maklumat program<span class="hint" id="h2"></span><svg class="chev" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></h3><div class="cb">
@@ -458,7 +482,7 @@ var BULAN=["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","Septem
 var HARI=["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"];
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function blank(){return {unit:"kurikulum",style:"moden",sekolah:"SMJK KATHOLIK MELAKA",program:"",tarikh:"",tarikh2:"",masa1:"",masa2:"",tempat:"",anjuran:"",sasaran:"",
- objektif:[""],aktiviti:[""],impak:[""],cadangan:[""],photos:[],layout:"auto",nama:"",jawatan:"",sekolah2:"SMJK Katholik Melaka",tlapor:today(),sign:""}}
+ objektif:[""],aktiviti:[""],impak:[""],cadangan:[""],photos:[],layout:"auto",wm:"lencana",nama:"",jawatan:"",sekolah2:"SMJK Katholik Melaka",tlapor:today(),sign:""}}
 var S=blank();
 try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.unit){for(var k in sv)S[k]=sv[k]}}catch(e){}
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -498,6 +522,7 @@ function listHTML(arr,ordered,fallback){var a=(arr||[]).map(function(s){return (
   if(!a.length)return '<p class="o-empty">'+fallback+'</p>';
   var t=ordered?"ol":"ul";return "<"+t+">"+a.map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+"</"+t+">"}
 function v(s,f){return s?'<span class="o-v">'+esc(s)+'</span>':'<span class="o-v empty">'+f+'</span>'}
+function wmHTML(){var w=S.wm||"lencana";if(w==="tiada")return "";return '<div class="o-wm '+w+'"><img src="assets/opr/'+(w==="sekolah"?"wm-sekolah.jpg":"lencana-chs.png")+'" alt=""></div>'}
 function oprHTML(){var u=UNITS[S.unit];
  var crest='<div class="o-logo-tile crest"><img class="o-crest" src="assets/opr/lencana-chs.png" alt=""></div>';
  var kpm='<div class="o-logo-tile kpm"><img class="o-kpm" src="assets/opr/logo-kpm.png" alt=""></div>';
@@ -511,7 +536,7 @@ function oprHTML(){var u=UNITS[S.unit];
  var foot='<footer class="o-foot"><div class="o-by"><span class="o-k">Disediakan oleh</span><table>'+
    [["Nama",S.nama],["Jawatan",S.jawatan],["Sekolah",S.sekolah2],["Tarikh",fmtDs(S.tlapor)]].filter(function(r,i){return i!==1||r[1]}).map(function(r){return "<tr><td>"+r[0]+"</td><td>:</td><td>"+(r[1]?esc(r[1]):'<span class="o-empty">—</span>')+"</td></tr>"}).join("")+
    '</table></div><div class="o-sign">'+(S.sign?'<img src="'+S.sign+'" alt="">':'')+'<div class="o-sl">Tandatangan</div></div></footer>';
- return '<div class="opr s-'+S.style+'" data-unit="'+S.unit+'">'+head+'<div class="o-body">'+prog+info+two1+gal+two2+foot+'</div></div>'}
+ return '<div class="opr s-'+S.style+'" data-unit="'+S.unit+'">'+wmHTML()+head+'<div class="o-body">'+prog+info+two1+gal+two2+foot+'</div></div>'}
 
 /* ---------------- FAMILY B layouts ---------------- */
 var FAMB={reben:1,panel:1,heksagon:1};
@@ -541,7 +566,7 @@ function oprB(){var u=UNITS[S.unit],prog=S.program?esc(S.program):'Nama Program'
    '<div class="hx-info">'+infoPlain()+'</div></div><div class="hx-left ob-fit">'+secB("hx-sec","Objektif Program",S.objektif,true,"Tambah objektif")+secB("hx-sec","Aktiviti Program",S.aktiviti,false,"Tambah aktiviti")+
    secB("hx-sec","Impak Program",S.impak,false,"Nyatakan impak")+secB("hx-sec","Cadangan Penambahbaikan",S.cadangan,false,"Nyatakan cadangan")+'</div></div>'+
    '<div class="hx-right" data-slots></div><div class="hx-foot"><b>Disediakan oleh</b>'+signB()+byB()+'</div>'}
- return '<div class="opr s-'+st+'" data-unit="'+S.unit+'">'+h+'</div>'}
+ return '<div class="opr s-'+st+'" data-unit="'+S.unit+'">'+wmHTML()+h+'</div>'}
 function slotHTML(c,p,cls){var d='<div class="ob-slot'+(cls?" "+cls:"")+(p?"":" empty")+'" style="left:'+c.x+'px;top:'+c.y+'px;width:'+c.w+'px;height:'+c.h+'px">';
  var img=p?'<img src="'+p.src+'" style="object-position:'+(p.fx*100).toFixed(1)+'% '+(p.fy*100).toFixed(1)+'%" alt="">':(cls==="hx"?"":"Gambar");
  return d+(cls==="hx"?'<div class="in">'+img+'</div>':img)+'</div>'}
@@ -626,6 +651,7 @@ function paintThumbs(){var b=$("#thumbs");b.innerHTML=S.photos.map(function(p,i)
     paintThumbs();render();return}
    var r=t.getBoundingClientRect();S.photos[i].fx=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));S.photos[i].fy=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));paintThumbs();render()})});
  var mx=MAXPH[S.style];$("#h5").textContent=S.photos.length?S.photos.length+" gambar"+(mx&&S.photos.length>mx?" ("+mx+" dipaparkan)":""):""}
+$$("#wm button").forEach(function(b){b.onclick=function(){S.wm=b.dataset.v;$$("#wm button").forEach(function(x){x.classList.toggle("on",x===b)});render()}});
 $$("#lay button").forEach(function(b){b.onclick=function(){S.layout=b.dataset.v;$$("#lay button").forEach(function(x){x.classList.toggle("on",x===b)});render()}});
 
 /* ---------------- signature ---------------- */
@@ -725,6 +751,7 @@ function init(){try{var qu=new URLSearchParams(location.search).get("unit");if(q
  $("#guru").innerHTML=STAFF.map(function(s){return '<option value="'+esc(s.n)+'">'}).join("");
  fill();paintPickers();["objektif","aktiviti","impak","cadangan"].forEach(paintList);paintThumbs();
  $$("#lay button").forEach(function(x){x.classList.toggle("on",x.dataset.v===S.layout)});
+ $$("#wm button").forEach(function(x){x.classList.toggle("on",x.dataset.v===(S.wm||"lencana"))});
  if(window.innerWidth>1060)$$(".card").forEach(function(c,i){if(i>1)c.classList.add("closed")});
  sizeSig();render();aiProbe()}
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(init);
