@@ -16,7 +16,10 @@ export async function onRequestPost({ request, env }) {
     const p = new URLSearchParams({ action: "minit_audio", secret: env.OPR_SECRET, unit: q.get("unit"), mesyuarat: clip(q.get("mesyuarat"), 120),
       fname: clip(q.get("fname"), 160), mime: clip(q.get("mime"), 80), oleh: clip(q.get("oleh"), 100) });
     try {
-      const r = await fetch(env.OPR_SCRIPT_URL + "?" + p.toString(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: request.body, redirect: "follow" });
+      // Apps Script menjawab POST dengan 302 ke URL keputusan; badan stream tidak boleh dihantar semula, jadi ikut redirect sendiri (GET).
+      let r = await fetch(env.OPR_SCRIPT_URL + "?" + p.toString(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: request.body, redirect: "manual" });
+      const loc = r.headers.get("location");
+      if (r.status >= 300 && r.status < 400 && loc) r = await fetch(loc, { redirect: "follow" });
       const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = null; }
       if (!j) return json({ ok: false, error: "Apps Script tidak memberi jawapan yang sah" }, 502);
       return json(j, j.ok ? 200 : 502);
