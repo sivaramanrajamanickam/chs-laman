@@ -412,7 +412,7 @@ a.chs-btn{display:inline-block;background:#d3413f;color:#fff!important;border:2p
   /* ------------------------------------------------------------------ actions */
   var PAGES = [["home.html", "Laman Utama"], ["pentadbiran.html", "Pentadbiran"], ["kurikulum.html", "Kurikulum"],
     ["hal-ehwal-murid.html", "Hal Ehwal Murid"], ["kokurikulum.html", "Kokurikulum"], ["erph.html", "eRPH"],
-    ["teachers-e-world.html", "Teachers' e-World"], ["program-aktiviti.html", "Program & Aktiviti"], ["senarai-guru.html", "Senarai Guru & Staf"]];
+    ["teachers-e-world.html", "Teachers' e-World"], ["program-aktiviti.html", "Program & Aktiviti"], ["senarai-guru.html", "Senarai Guru & Staf"], ["bacaan-pagi.html", "Bacaan Pagi 2027 (PSS)"]];
   var ICON_LINK = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
   var ICON_GO = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   function metaFor(u) { if (!u || /pautan-belum-diisi\.html/.test(u)) return "Belum ada pautan"; if (/drive\.google\.com/.test(u)) return "Folder Google Drive"; if (/^https?:/.test(u)) return "Laman web luar"; return "Halaman dalam laman ini"; }
